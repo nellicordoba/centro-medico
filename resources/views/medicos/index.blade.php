@@ -1,5 +1,46 @@
 
 <x-app-layout>
+    <style>
+        .medicos-table-container {
+            overflow-x: auto;
+            width: 100%;
+        }
+
+        .medicos-table {
+            width: 100%;
+            min-width: 900px;
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+
+        .medicos-table th,
+        .medicos-table td {
+            padding: 16px;
+            text-align: left;
+        }
+
+        .medicos-table th:last-child {
+            min-width: 175px;
+        }
+
+        .medicos-table td:last-child {
+            min-width: 175px;
+        }
+
+        .acciones-medico {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .acciones-medico a,
+        .acciones-medico button {
+            padding: 5px 8px !important;
+            font-size: 11px !important;
+            border-radius: 5px !important;
+        }
+    </style>
+
     <div class="py-8">
         <div class="max-w-7xl mx-auto px-6">
 
@@ -9,6 +50,7 @@
                     <h2 class="text-3xl font-bold text-gray-800">
                         Gestión de médicos
                     </h2>
+
                     <p class="text-gray-500 mt-2">
                         Administración del personal médico del centro médico.
                     </p>
@@ -30,17 +72,18 @@
 
             <!-- Tabla -->
             <div class="bg-white shadow-md rounded-xl overflow-hidden">
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left" style="min-width:900px; border-collapse:collapse;">
+                <div class="medicos-table-container">
+
+                    <table class="medicos-table">
 
                         <thead style="background:#2563eb; color:#ffffff;">
                             <tr>
-                                <th class="p-4">Nombre</th>
-                                <th class="p-4">Identificación</th>
-                                <th class="p-4">Especialidad</th>
-                                <th class="p-4">Correo</th>
-                                <th class="p-4">Teléfono</th>
-                                <th class="p-4">Acciones</th>
+                                <th>Nombre</th>
+                                <th>Identificación</th>
+                                <th>Especialidad</th>
+                                <th>Correo</th>
+                                <th>Teléfono</th>
+                                <th>Acciones</th>
                             </tr>
                         </thead>
 
@@ -48,31 +91,32 @@
                             @forelse($medicos as $medico)
                                 <tr class="border-b hover:bg-gray-50">
 
-                                    <td class="p-4 text-gray-800">
+                                    <td class="text-gray-800">
                                         {{ $medico->nombre }} {{ $medico->apellido }}
                                     </td>
 
-                                    <td class="p-4 text-gray-800">
+                                    <td class="text-gray-800">
                                         {{ $medico->identificacion }}
                                     </td>
 
-                                    <td class="p-4 text-gray-800">
+                                    <td class="text-gray-800">
                                         {{ $medico->especialidad }}
                                     </td>
 
-                                    <td class="p-4 text-gray-800">
+                                    <td class="text-gray-800">
                                         {{ $medico->email }}
                                     </td>
 
-                                    <td class="p-4 text-gray-800">
+                                    <td class="text-gray-800">
                                         {{ $medico->telefono ?? 'No registrado' }}
                                     </td>
 
-                                    <td class="p-4">
-                                        <div class="flex items-center gap-2">
+                                    <!-- Acciones al final de la tabla -->
+                                    <td>
+                                        <div class="acciones-medico">
 
                                             <a href="{{ route('medicos.edit', $medico->id) }}"
-                                               style="background:#d97706 !important; color:#ffffff !important; padding:8px 12px; border-radius:6px; font-weight:bold; text-decoration:none; display:inline-block; white-space:nowrap;">
+                                               style="background:#d97706 !important; color:#ffffff !important; font-weight:bold; text-decoration:none; display:inline-block; white-space:nowrap;">
                                                 Editar
                                             </a>
 
@@ -84,13 +128,15 @@
                                                 @method('DELETE')
 
                                                 <button type="submit"
-                                                        style="background:#dc2626 !important; color:#ffffff !important; padding:8px 12px; border-radius:6px; font-weight:bold; border:none; cursor:pointer; white-space:nowrap;">
+                                                        style="background:#dc2626 !important; color:#ffffff !important; font-weight:bold; border:none; cursor:pointer; white-space:nowrap;">
                                                     Eliminar
                                                 </button>
+
                                             </form>
 
                                         </div>
                                     </td>
+
                                 </tr>
 
                             @empty
@@ -103,10 +149,10 @@
                         </tbody>
 
                     </table>
+
                 </div>
             </div>
 
         </div>
     </div>
 </x-app-layout>
-
