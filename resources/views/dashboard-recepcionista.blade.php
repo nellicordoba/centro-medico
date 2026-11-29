@@ -134,6 +134,7 @@
     <div class="dashboard-container">
         <div class="max-w-7xl mx-auto px-6">
 
+            <!-- BIENVENIDA -->
             <div class="welcome-box">
                 <h1>¡Bienvenido al área de recepción!</h1>
                 <p>
@@ -143,6 +144,7 @@
                 </p>
             </div>
 
+            <!-- RESUMEN -->
             <h2 class="dashboard-subtitle">
                 Resumen de recepción
             </h2>
@@ -173,21 +175,41 @@
 
             </div>
 
+            <!-- ACCESOS RÁPIDOS -->
             <h2 class="dashboard-subtitle">
                 Accesos rápidos
             </h2>
 
             <div class="quick-grid">
 
+                <!-- CONSULTAR PACIENTES -->
+                <a href="{{ route('recepcionista.pacientes.index') }}"
+                   class="quick-card">
+
+                    <div class="quick-icon">👥</div>
+                    <h3>Consultar pacientes</h3>
+                    <p>
+                        Consulta todos los pacientes registrados
+                        en el centro médico y revisa sus datos
+                        personales y de contacto.
+                    </p>
+
+                    <span class="module-label available-label">
+                        Módulo disponible
+                    </span>
+                </a>
+
                 <!-- REGISTRAR PACIENTE -->
                 <a href="{{ route('recepcionista.pacientes.create') }}"
                    class="quick-card">
-                    <div class="quick-icon">👥</div>
+
+                    <div class="quick-icon">➕</div>
                     <h3>Registrar paciente</h3>
                     <p>
-                        Registra nuevos pacientes y consulta
-                        la información de las personas atendidas.
+                        Registra nuevos pacientes y guarda
+                        su información en el sistema.
                     </p>
+
                     <span class="module-label available-label">
                         Módulo disponible
                     </span>
@@ -196,12 +218,14 @@
                 <!-- GESTIONAR CITAS -->
                 <a href="{{ route('recepcionista.citas') }}"
                    class="quick-card">
+
                     <div class="quick-icon">📅</div>
                     <h3>Gestionar citas</h3>
                     <p>
                         Revisa las solicitudes, confirma las citas
                         y cancela aquellas que no puedan realizarse.
                     </p>
+
                     <span class="module-label available-label">
                         Módulo disponible
                     </span>
@@ -210,12 +234,14 @@
                 <!-- CONSULTAR MÉDICOS -->
                 <a href="{{ route('recepcionista.medicos.index') }}"
                    class="quick-card">
+
                     <div class="quick-icon">🩺</div>
                     <h3>Consultar médicos</h3>
                     <p>
                         Consulta los médicos registrados,
                         sus especialidades y datos de contacto.
                     </p>
+
                     <span class="module-label available-label">
                         Módulo disponible
                     </span>
@@ -224,12 +250,14 @@
                 <!-- HORARIOS DE MÉDICOS -->
                 <a href="{{ route('disponibilidades-medicos.index') }}"
                    class="quick-card">
+
                     <div class="quick-icon">🕒</div>
                     <h3>Horarios de médicos</h3>
                     <p>
                         Consulta y administra los horarios
                         de disponibilidad del personal médico.
                     </p>
+
                     <span class="module-label available-label">
                         Módulo disponible
                     </span>
@@ -238,19 +266,20 @@
                 <!-- PERFIL -->
                 <a href="{{ route('profile.edit') }}"
                    class="quick-card">
+
                     <div class="quick-icon">👤</div>
                     <h3>Mi perfil</h3>
                     <p>
                         Consulta y actualiza los datos
                         de tu cuenta.
                     </p>
+
                     <span class="module-label available-label">
                         Módulo disponible
                     </span>
                 </a>
 
             </div>
-
         </div>
     </div>
 
