@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
@@ -5,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>Centro Médico</title>
+    <title>MEDCARE | Sistema de gestión</title>
 
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=figtree:400,500,600,700&display=swap" rel="stylesheet" />
@@ -210,7 +211,7 @@
             <div class="brand">
                 <div class="brand-icon">+</div>
                 <div>
-                    <h2>Centro Médico</h2>
+                    <h2>MEDCARE</h2>
                     <small>Sistema de gestión</small>
                 </div>
             </div>
@@ -371,13 +372,13 @@
 
                 <h3>
                     @if(Auth::user()->rol === 'administrador')
-                        Panel de administración
+                        Panel de administración MEDCARE
                     @elseif(Auth::user()->rol === 'medico')
-                        Panel médico
+                        Panel médico MEDCARE
                     @elseif(Auth::user()->rol === 'paciente')
-                        Portal del paciente
+                        Portal del paciente MEDCARE
                     @elseif(Auth::user()->rol === 'recepcionista')
-                        Panel de recepción
+                        Panel de recepción MEDCARE
                     @endif
                 </h3>
 
