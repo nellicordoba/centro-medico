@@ -133,7 +133,7 @@ class MedicoController extends Controller
             ->with('success', 'Médico eliminado correctamente.');
     }
 
-    // MÉDICO: consultar sus propias citas
+    // MÉDICO: consultar sus propias citas (MI AGENDA)
     public function misCitas()
     {
         $medico = Medico::where('usuario_id', Auth::id())
@@ -146,5 +146,29 @@ class MedicoController extends Controller
             ->get();
 
         return view('medico.mis-citas', compact('medico', 'citas'));
+    }
+
+    // MÉDICO: consultar sus pacientes
+    public function misPacientes()
+    {
+        $medico = Medico::where('usuario_id', Auth::id())
+            ->firstOrFail();
+
+        $citas = Cita::with('paciente')
+            ->where('medico_id', $medico->id)
+            ->orderBy('fecha', 'desc')
+            ->get();
+
+        $pacientes = $citas
+            ->filter(function ($cita) {
+                return $cita->paciente !== null;
+            })
+            ->unique('paciente_id')
+            ->values()
+            ->map(function ($cita) {
+                return $cita->paciente;
+            });
+
+        return view('medico.mis-pacientes', compact('medico', 'pacientes'));
     }
 }

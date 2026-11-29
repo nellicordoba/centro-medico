@@ -1,3 +1,4 @@
+
 <x-app-layout>
 
     <style>
@@ -34,7 +35,7 @@
         .appointments-table {
             width: 100%;
             border-collapse: collapse;
-            min-width: 750px;
+            min-width: 950px;
         }
 
         .appointments-table th {
@@ -108,6 +109,44 @@
         .back-button:hover {
             background: #2389b8;
         }
+
+        .consult-button {
+            display: inline-block;
+            background: #087b57;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 7px;
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .consult-button:hover {
+            background: #066647;
+        }
+
+        .registered-label {
+            color: #087b57;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .alert-success {
+            background: #e5f7f1;
+            color: #087b57;
+            padding: 14px 18px;
+            border-radius: 9px;
+            margin-bottom: 18px;
+        }
+
+        .alert-error {
+            background: #fee2e2;
+            color: #991b1b;
+            padding: 14px 18px;
+            border-radius: 9px;
+            margin-bottom: 18px;
+        }
     </style>
 
     <div class="medico-container">
@@ -115,16 +154,30 @@
 
             <div class="welcome-box">
                 <h1>Mis citas médicas</h1>
+
                 <p>
                     Bienvenido, Dr. {{ $medico->nombre }}
                     {{ $medico->apellido }}.
                 </p>
+
                 <p>
                     Aquí puedes consultar las citas que tienes asignadas.
                 </p>
             </div>
 
             <div class="content-card">
+
+                @if(session('success'))
+                    <div class="alert-success">
+                        {{ session('success') }}
+                    </div>
+                @endif
+
+                @if(session('error'))
+                    <div class="alert-error">
+                        {{ session('error') }}
+                    </div>
+                @endif
 
                 <h2 class="text-xl font-bold text-gray-800 mb-5">
                     Agenda de citas
@@ -133,6 +186,7 @@
                 @if($citas->count() > 0)
 
                     <div class="table-container">
+
                         <table class="appointments-table">
 
                             <thead>
@@ -143,13 +197,16 @@
                                     <th>Hora</th>
                                     <th>Motivo</th>
                                     <th>Estado</th>
+                                    <th>Acciones</th>
                                 </tr>
                             </thead>
 
                             <tbody>
+
                                 @foreach($citas as $cita)
 
                                     <tr>
+
                                         <td>
                                             {{ $cita->paciente->nombre ?? 'Sin paciente' }}
                                             {{ $cita->paciente->apellido ?? '' }}
@@ -168,7 +225,7 @@
                                         </td>
 
                                         <td>
-                                            {{ $cita->motivo }}
+                                            {{ $cita->motivo ?: 'No especificado' }}
                                         </td>
 
                                         <td>
@@ -176,17 +233,46 @@
                                                 {{ ucfirst($cita->estado) }}
                                             </span>
                                         </td>
+
+                                        <td>
+
+                                            @if($cita->historialMedico)
+
+                                                <span class="registered-label">
+                                                    Consulta registrada
+                                                </span>
+
+                                            @elseif($cita->estado === 'confirmada')
+
+                                                <a href="{{ route('consultas.create', $cita->id) }}"
+                                                   class="consult-button">
+                                                    Registrar consulta
+                                                </a>
+
+                                            @else
+
+                                                <span class="text-gray-400 text-xs">
+                                                    No disponible
+                                                </span>
+
+                                            @endif
+
+                                        </td>
+
                                     </tr>
 
                                 @endforeach
+
                             </tbody>
 
                         </table>
+
                     </div>
 
                 @else
 
                     <div class="empty-state">
+
                         <div class="icon">📅</div>
 
                         <h3 class="text-lg font-bold text-gray-700">
@@ -196,11 +282,13 @@
                         <p class="mt-2">
                             Cuando tengas citas asignadas, aparecerán aquí.
                         </p>
+
                     </div>
 
                 @endif
 
-                <a href="{{ route('dashboard.medico') }}" class="back-button">
+                <a href="{{ route('dashboard.medico') }}"
+                   class="back-button">
                     Volver al panel
                 </a>
 

@@ -21,24 +21,20 @@ Route::middleware('auth')->group(function () {
         return view('dashboard');
     })->middleware('rol:administrador')->name('dashboard');
 
-
     // PANEL DEL MÉDICO
     Route::get('/dashboard-medico', function () {
         return view('dashboard-medico');
     })->middleware('rol:medico')->name('dashboard.medico');
-
 
     // PANEL DEL PACIENTE
     Route::get('/dashboard-paciente', function () {
         return view('dashboard-paciente');
     })->middleware('rol:paciente')->name('dashboard.paciente');
 
-
     // PANEL DEL RECEPCIONISTA
     Route::get('/dashboard-recepcionista', function () {
         return view('dashboard-recepcionista');
     })->middleware('rol:recepcionista')->name('dashboard.recepcionista');
-
 
     // PERFIL
     Route::get('/profile', [ProfileController::class, 'edit'])
@@ -50,11 +46,7 @@ Route::middleware('auth')->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])
         ->name('profile.destroy');
 
-
-    // ==========================================
-    // MÓDULOS DEL PACIENTE
-    // ==========================================
-
+    // RUTAS DEL PACIENTE
     Route::middleware('rol:paciente')->group(function () {
 
         Route::get('/paciente/solicitar-cita', [CitaController::class, 'solicitar'])
@@ -79,25 +71,25 @@ Route::middleware('auth')->group(function () {
             ->name('historial.paciente');
     });
 
-
-    // ==========================================
-    // MÓDULOS DEL MÉDICO
-    // ==========================================
-
+    // RUTAS DEL MÉDICO
     Route::middleware('rol:medico')->group(function () {
 
         Route::get('/medico/mis-citas', [MedicoController::class, 'misCitas'])
             ->name('medico.mis-citas');
+
+        Route::get('/medico/mis-pacientes', [MedicoController::class, 'misPacientes'])
+            ->name('medico.mis-pacientes');
+
+        Route::get('/medico/citas/{id}/consulta', [HistorialMedicoController::class, 'create'])
+            ->name('consultas.create');
+
+        Route::post('/medico/citas/{id}/consulta', [HistorialMedicoController::class, 'store'])
+            ->name('consultas.store');
     });
 
-
-    // ==========================================
-    // MÓDULOS DEL RECEPCIONISTA
-    // ==========================================
-
+    // RUTAS DEL RECEPCIONISTA
     Route::middleware('rol:recepcionista')->group(function () {
 
-        // REGISTRAR Y CONSULTAR PACIENTES
         Route::get('/recepcionista/pacientes', [PacienteController::class, 'indexRecepcionista'])
             ->name('recepcionista.pacientes.index');
 
@@ -107,13 +99,9 @@ Route::middleware('auth')->group(function () {
         Route::post('/recepcionista/pacientes', [PacienteController::class, 'store'])
             ->name('recepcionista.pacientes.store');
 
-
-        // CONSULTAR MÉDICOS
         Route::get('/recepcionista/medicos', [MedicoController::class, 'indexRecepcionista'])
             ->name('recepcionista.medicos.index');
 
-
-        // GESTIÓN DE CITAS
         Route::get('/recepcionista/citas', [CitaController::class, 'gestionRecepcionista'])
             ->name('recepcionista.citas');
 
@@ -123,21 +111,15 @@ Route::middleware('auth')->group(function () {
         Route::patch('/recepcionista/citas/{id}/cancelar', [CitaController::class, 'cancelar'])
             ->name('recepcionista.citas.cancelar');
 
-
-        // CALENDARIO DE CITAS
         Route::get('/recepcionista/calendario', [CitaController::class, 'calendarioRecepcionista'])
             ->name('recepcionista.calendario');
 
         Route::get('/recepcionista/calendario/eventos', [CitaController::class, 'eventosCalendario'])
             ->name('recepcionista.calendario.eventos');
 
-
-        // CONSULTAR DISPONIBILIDAD DE MÉDICOS
         Route::get('/recepcionista/medicos/{medico}/disponibilidad', [CitaController::class, 'disponibilidadMedico'])
             ->name('recepcionista.medicos.disponibilidad');
 
-
-        // REGISTRAR CITA DESDE RECEPCIÓN
         Route::get('/recepcionista/registrar-cita', [CitaController::class, 'formularioRegistroRecepcionista'])
             ->name('recepcionista.citas.crear');
 
@@ -145,38 +127,21 @@ Route::middleware('auth')->group(function () {
             ->name('recepcionista.citas.guardar');
     });
 
-
-    // ==========================================
-    // MÓDULOS EXCLUSIVOS DEL ADMINISTRADOR
-    // ==========================================
-
+    // RUTAS DEL ADMINISTRADOR
     Route::middleware('rol:administrador')->group(function () {
 
-        // GESTIÓN COMPLETA DE PACIENTES
         Route::resource('pacientes', PacienteController::class);
-
-        // GESTIÓN COMPLETA DE MÉDICOS
         Route::resource('medicos', MedicoController::class);
-
-        // GESTIÓN COMPLETA DE CITAS
         Route::resource('citas', CitaController::class);
-
-        // GESTIÓN DE USUARIOS
         Route::resource('usuarios', UsuarioController::class);
     });
 
-
-    // ==========================================
-    // CONFIGURACIÓN DE HORARIOS
-    // ADMINISTRADOR Y RECEPCIONISTA
-    // ==========================================
-
+    // DISPONIBILIDADES: ADMINISTRADOR Y RECEPCIONISTA
     Route::middleware('rol:administrador,recepcionista')->group(function () {
 
         Route::resource('disponibilidades-medicos', DisponibilidadMedicoController::class)
             ->names('disponibilidades-medicos');
     });
-
 });
 
 require __DIR__.'/auth.php';

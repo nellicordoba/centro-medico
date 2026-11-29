@@ -13,6 +13,7 @@ class HistorialMedico extends Model
     protected $table = 'historial_medico';
 
     protected $fillable = [
+        'cita_id',
         'paciente_id',
         'medico_id',
         'fecha_atencion',
@@ -33,5 +34,10 @@ class HistorialMedico extends Model
     public function medico(): BelongsTo
     {
         return $this->belongsTo(Medico::class);
+    }
+
+    public function cita(): BelongsTo
+    {
+        return $this->belongsTo(Cita::class, 'cita_id');
     }
 }

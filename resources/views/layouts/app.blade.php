@@ -298,7 +298,8 @@
                         Mis citas
                     </a>
 
-                    <a href="#">
+                    <a href="{{ route('historial.paciente') }}"
+                       class="{{ request()->routeIs('historial.paciente') ? 'active' : '' }}">
                         <span class="menu-icon">♡</span>
                         Mi historial
                     </a>
@@ -318,17 +319,19 @@
                         Inicio
                     </a>
 
-                    <a href="#">
+                    <a href="{{ route('medico.mis-citas') }}"
+                       class="{{ request()->routeIs('medico.mis-citas') ? 'active' : '' }}">
                         <span class="menu-icon">📅</span>
                         Mi agenda
                     </a>
 
-                    <a href="#">
+                    <a href="{{ route('medico.mis-pacientes') }}"
+                       class="{{ request()->routeIs('medico.mis-pacientes') ? 'active' : '' }}">
                         <span class="menu-icon">♙</span>
                         Mis pacientes
                     </a>
 
-                    <a href="#">
+                    <a href="{{ route('medico.mis-citas') }}">
                         <span class="menu-icon">♡</span>
                         Consultas
                     </a>

@@ -12,14 +12,7 @@
                 <p style="color:#64748b;">
                     Administra y consulta las citas del centro médico.
                 </p>
-            </div>
-
-            <a href="{{ route('citas.create') }}"
-               style="background:#2563eb; color:white; padding:12px 20px; border-radius:8px; text-decoration:none; font-weight:bold;">
-                + Nueva cita
-            </a>
-
-        </div>
+</div>
 
         @if(session('success'))
             <div style="background:#dcfce7; color:#166534; padding:15px; border-radius:8px; margin-bottom:20px;">

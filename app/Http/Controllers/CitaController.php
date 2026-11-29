@@ -11,7 +11,6 @@ use App\Models\Medico;
 
 class CitaController extends Controller
 {
-    // COMPROBAR DISPONIBILIDAD DEL MÉDICO
     private function horarioOcupado($medicoId, $fecha, $hora, $ignorarCitaId = null)
     {
         $consulta = Cita::where('medico_id', $medicoId)
@@ -19,25 +18,25 @@ class CitaController extends Controller
             ->whereTime('hora', $hora)
             ->whereIn('estado', ['pendiente', 'confirmada']);
 
-        if ($ignorarCitaId !== null) {
+        if ($ignorarCitaId) {
             $consulta->where('id', '!=', $ignorarCitaId);
         }
 
         return $consulta->exists();
     }
 
-    // LISTADO DE CITAS - ADMINISTRADOR
+    // LISTADO ADMINISTRATIVO
     public function index()
     {
         $citas = Cita::with(['paciente', 'medico'])
             ->orderBy('fecha', 'desc')
-            ->orderBy('hora', 'desc')
+            ->orderBy('hora')
             ->get();
 
         return view('citas.index', compact('citas'));
     }
 
-    // FORMULARIO CREAR CITA - ADMINISTRADOR
+    // FORMULARIO ADMINISTRATIVO
     public function create()
     {
         $pacientes = Paciente::orderBy('nombre')->get();
@@ -46,7 +45,7 @@ class CitaController extends Controller
         return view('citas.create', compact('pacientes', 'medicos'));
     }
 
-    // REGISTRAR CITA - ADMINISTRADOR
+    // GUARDAR CITA ADMINISTRATIVA
     public function store(Request $request)
     {
         $request->validate([
@@ -57,21 +56,27 @@ class CitaController extends Controller
             'motivo' => 'required|string|max:255',
         ]);
 
-        if ($this->horarioOcupado($request->medico_id, $request->fecha, $request->hora)) {
+        if (Carbon::parse($request->fecha . ' ' . $request->hora)->isPast()) {
             return back()->withInput()->withErrors([
-                'hora' => 'El médico ya tiene una cita en esa fecha y hora.'
+                'hora' => 'La hora seleccionada ya pasó.'
             ]);
         }
 
-        $citaPaciente = Cita::where('paciente_id', $request->paciente_id)
+        if ($this->horarioOcupado($request->medico_id, $request->fecha, $request->hora)) {
+            return back()->withInput()->withErrors([
+                'hora' => 'El médico ya tiene una cita en ese horario.'
+            ]);
+        }
+
+        $pacienteOcupado = Cita::where('paciente_id', $request->paciente_id)
             ->whereDate('fecha', $request->fecha)
             ->whereTime('hora', $request->hora)
             ->whereIn('estado', ['pendiente', 'confirmada'])
             ->exists();
 
-        if ($citaPaciente) {
+        if ($pacienteOcupado) {
             return back()->withInput()->withErrors([
-                'hora' => 'El paciente ya tiene otra cita en esa fecha y hora.'
+                'hora' => 'El paciente ya tiene una cita en ese horario.'
             ]);
         }
 
@@ -85,10 +90,10 @@ class CitaController extends Controller
         ]);
 
         return redirect()->route('citas.index')
-            ->with('success', 'Cita médica registrada correctamente.');
+            ->with('success', 'Cita registrada correctamente.');
     }
 
-    // SOLICITAR CITA - PACIENTE
+    // FORMULARIO DE SOLICITUD DEL PACIENTE
     public function solicitar()
     {
         $paciente = Paciente::where('usuario_id', Auth::id())->firstOrFail();
@@ -100,17 +105,16 @@ class CitaController extends Controller
         return view('paciente.solicitar-cita', compact('paciente', 'medicos'));
     }
 
-    // GUARDAR SOLICITUD - PACIENTE
+    // GUARDAR SOLICITUD DEL PACIENTE
     public function guardarSolicitud(Request $request)
     {
-        $paciente = Paciente::where('usuario_id', Auth::id())->firstOrFail();
-
         $request->validate([
-            'especialidad' => 'required|string',
             'medico_id' => 'required|exists:medicos,id',
             'fecha' => 'required|date|after_or_equal:today',
             'hora' => 'required|date_format:H:i',
         ]);
+
+        $paciente = Paciente::where('usuario_id', Auth::id())->firstOrFail();
 
         if (Carbon::parse($request->fecha . ' ' . $request->hora)->isPast()) {
             return back()->withInput()->withErrors([
@@ -118,29 +122,21 @@ class CitaController extends Controller
             ]);
         }
 
-        $medico = Medico::findOrFail($request->medico_id);
-
-        if ($medico->especialidad !== $request->especialidad) {
-            return back()->withInput()->withErrors([
-                'medico_id' => 'El médico no pertenece a la especialidad seleccionada.'
-            ]);
-        }
-
         if ($this->horarioOcupado($request->medico_id, $request->fecha, $request->hora)) {
             return back()->withInput()->withErrors([
-                'hora' => 'Este médico ya tiene una cita en esa fecha y hora.'
+                'hora' => 'El médico ya tiene una cita en ese horario.'
             ]);
         }
 
-        $citaPaciente = Cita::where('paciente_id', $paciente->id)
+        $pacienteOcupado = Cita::where('paciente_id', $paciente->id)
             ->whereDate('fecha', $request->fecha)
             ->whereTime('hora', $request->hora)
             ->whereIn('estado', ['pendiente', 'confirmada'])
             ->exists();
 
-        if ($citaPaciente) {
+        if ($pacienteOcupado) {
             return back()->withInput()->withErrors([
-                'hora' => 'Ya tienes otra cita registrada en esa fecha y hora.'
+                'hora' => 'Ya tienes una cita en ese horario.'
             ]);
         }
 
@@ -154,10 +150,10 @@ class CitaController extends Controller
         ]);
 
         return redirect()->route('citas.paciente')
-            ->with('success', 'Tu solicitud de cita fue enviada correctamente.');
+            ->with('success', 'Solicitud de cita enviada correctamente.');
     }
 
-    // MIS CITAS - PACIENTE
+    // MIS CITAS DEL PACIENTE
     public function misCitas()
     {
         $paciente = Paciente::where('usuario_id', Auth::id())->firstOrFail();
@@ -165,56 +161,48 @@ class CitaController extends Controller
         $citas = Cita::with('medico')
             ->where('paciente_id', $paciente->id)
             ->orderBy('fecha', 'desc')
-            ->orderBy('hora', 'desc')
+            ->orderBy('hora')
             ->get();
 
         return view('paciente.mis-citas', compact('citas'));
     }
 
-    // MOSTRAR FORMULARIO PARA REAGENDAR - PACIENTE
+    // FORMULARIO PARA REAGENDAR
     public function formularioReagendar($id)
     {
         $paciente = Paciente::where('usuario_id', Auth::id())->firstOrFail();
 
-        $cita = Cita::where('id', $id)
-            ->where('paciente_id', $paciente->id)
-            ->with('medico')
-            ->firstOrFail();
-
-        if (!in_array($cita->estado, ['pendiente', 'confirmada'])) {
-            return redirect()->route('citas.paciente')
-                ->with('error', 'Esta cita ya no se puede reagendar.');
-        }
+        $cita = Cita::where('paciente_id', $paciente->id)
+            ->findOrFail($id);
 
         return view('paciente.reagendar-cita', compact('cita'));
     }
 
-    // GUARDAR CAMBIOS DE FECHA Y HORA - PACIENTE
+    // ACTUALIZAR FECHA DE CITA
     public function reagendar(Request $request, $id)
     {
-        $paciente = Paciente::where('usuario_id', Auth::id())->firstOrFail();
-
-        $cita = Cita::where('id', $id)
-            ->where('paciente_id', $paciente->id)
-            ->firstOrFail();
-
-        if (!in_array($cita->estado, ['pendiente', 'confirmada'])) {
-            return redirect()->route('citas.paciente')
-                ->with('error', 'Esta cita ya no se puede reagendar.');
-        }
-
         $request->validate([
             'fecha' => 'required|date|after_or_equal:today',
             'hora' => 'required|date_format:H:i',
         ]);
 
-        if (Carbon::parse($request->fecha . ' ' . $request->hora)->isPast()) {
-            return back()->withInput()->withErrors([
-                'hora' => 'No puedes seleccionar una hora que ya pasó.'
+        $paciente = Paciente::where('usuario_id', Auth::id())->firstOrFail();
+
+        $cita = Cita::where('paciente_id', $paciente->id)
+            ->findOrFail($id);
+
+        if (!in_array($cita->estado, ['pendiente', 'confirmada'])) {
+            return back()->withErrors([
+                'fecha' => 'Esta cita no se puede reagendar.'
             ]);
         }
 
-        // Verificar disponibilidad del médico
+        if (Carbon::parse($request->fecha . ' ' . $request->hora)->isPast()) {
+            return back()->withInput()->withErrors([
+                'hora' => 'La hora seleccionada ya pasó.'
+            ]);
+        }
+
         if ($this->horarioOcupado(
             $cita->medico_id,
             $request->fecha,
@@ -222,25 +210,23 @@ class CitaController extends Controller
             $cita->id
         )) {
             return back()->withInput()->withErrors([
-                'hora' => 'El médico ya tiene otra cita en esa fecha y hora.'
+                'hora' => 'El médico ya tiene una cita en ese horario.'
             ]);
         }
 
-        // Verificar que el paciente no tenga otra cita en ese horario
-        $citaPaciente = Cita::where('paciente_id', $paciente->id)
+        $pacienteOcupado = Cita::where('paciente_id', $paciente->id)
             ->whereDate('fecha', $request->fecha)
             ->whereTime('hora', $request->hora)
-            ->whereIn('estado', ['pendiente', 'confirmada'])
             ->where('id', '!=', $cita->id)
+            ->whereIn('estado', ['pendiente', 'confirmada'])
             ->exists();
 
-        if ($citaPaciente) {
+        if ($pacienteOcupado) {
             return back()->withInput()->withErrors([
-                'hora' => 'Ya tienes otra cita en esa fecha y hora.'
+                'hora' => 'Ya tienes otra cita en ese horario.'
             ]);
         }
 
-        // Si estaba confirmada, debe volver a revisión de recepción
         $cita->update([
             'fecha' => $request->fecha,
             'hora' => $request->hora,
@@ -248,50 +234,112 @@ class CitaController extends Controller
         ]);
 
         return redirect()->route('citas.paciente')
-            ->with('success', 'Tu cita fue reagendada correctamente. La nueva fecha quedó pendiente de confirmación.');
+            ->with('success', 'Cita reagendada correctamente.');
     }
 
-    // CANCELAR CITA - PACIENTE
+    // CANCELAR CITA DEL PACIENTE
     public function cancelarPaciente($id)
     {
         $paciente = Paciente::where('usuario_id', Auth::id())->firstOrFail();
 
-        $cita = Cita::where('id', $id)
-            ->where('paciente_id', $paciente->id)
-            ->firstOrFail();
+        $cita = Cita::where('paciente_id', $paciente->id)
+            ->findOrFail($id);
 
         if (!in_array($cita->estado, ['pendiente', 'confirmada'])) {
-            return redirect()->route('citas.paciente')
-                ->with('error', 'Esta cita ya no se puede cancelar.');
+            return back()->withErrors([
+                'estado' => 'Esta cita no se puede cancelar.'
+            ]);
         }
 
-        $cita->update([
-            'estado' => 'cancelada'
-        ]);
+        $cita->update(['estado' => 'cancelada']);
 
         return redirect()->route('citas.paciente')
-            ->with('success', 'Tu cita fue cancelada correctamente.');
+            ->with('success', 'Cita cancelada correctamente.');
     }
 
-    // GESTIÓN DE CITAS - RECEPCIONISTA
+    // GESTIÓN DE CITAS DE RECEPCIÓN
     public function gestionRecepcionista()
     {
         $citas = Cita::with(['paciente', 'medico'])
-            ->orderByRaw("CASE WHEN estado = 'pendiente' THEN 0 ELSE 1 END")
-            ->orderBy('fecha', 'asc')
-            ->orderBy('hora', 'asc')
+            ->orderByRaw("FIELD(estado, 'pendiente', 'confirmada', 'cancelada', 'completada')")
+            ->orderBy('fecha')
+            ->orderBy('hora')
             ->get();
 
         return view('recepcionista.citas', compact('citas'));
     }
 
-    // CONFIRMAR CITA - RECEPCIONISTA
+    // FORMULARIO PARA REGISTRAR CITA DESDE RECEPCIÓN
+    public function formularioRegistroRecepcionista()
+    {
+        $pacientes = Paciente::orderBy('nombre')
+            ->orderBy('apellido')
+            ->get();
+
+        $medicos = Medico::orderBy('nombre')
+            ->orderBy('apellido')
+            ->get();
+
+        return view('recepcionista.registrar-cita', compact('pacientes', 'medicos'));
+    }
+
+    // GUARDAR CITA DESDE RECEPCIÓN
+    public function registrarDesdeRecepcion(Request $request)
+    {
+        $request->validate([
+            'paciente_id' => 'required|exists:pacientes,id',
+            'medico_id' => 'required|exists:medicos,id',
+            'fecha' => 'required|date|after_or_equal:today',
+            'hora' => 'required|date_format:H:i',
+            'motivo' => 'nullable|string|max:255',
+        ]);
+
+        if (Carbon::parse($request->fecha . ' ' . $request->hora)->isPast()) {
+            return back()->withInput()->withErrors([
+                'hora' => 'No puedes registrar una cita en una hora que ya pasó.'
+            ]);
+        }
+
+        if ($this->horarioOcupado($request->medico_id, $request->fecha, $request->hora)) {
+            return back()->withInput()->withErrors([
+                'hora' => 'El médico ya tiene una cita en esa fecha y hora.'
+            ]);
+        }
+
+        $pacienteOcupado = Cita::where('paciente_id', $request->paciente_id)
+            ->whereDate('fecha', $request->fecha)
+            ->whereTime('hora', $request->hora)
+            ->whereIn('estado', ['pendiente', 'confirmada'])
+            ->exists();
+
+        if ($pacienteOcupado) {
+            return back()->withInput()->withErrors([
+                'hora' => 'El paciente ya tiene otra cita en esa fecha y hora.'
+            ]);
+        }
+
+        Cita::create([
+            'paciente_id' => $request->paciente_id,
+            'medico_id' => $request->medico_id,
+            'fecha' => $request->fecha,
+            'hora' => $request->hora,
+            'motivo' => $request->motivo ?: 'Cita registrada por recepción',
+            'estado' => 'pendiente',
+        ]);
+
+        return redirect()->route('recepcionista.citas')
+            ->with('success', 'La cita fue registrada correctamente.');
+    }
+
+    // CONFIRMAR CITA DESDE RECEPCIÓN
     public function confirmar($id)
     {
         $cita = Cita::findOrFail($id);
 
         if ($cita->estado !== 'pendiente') {
-            return back()->with('error', 'Esta solicitud ya fue gestionada.');
+            return back()->withErrors([
+                'estado' => 'Solo se pueden confirmar citas pendientes.'
+            ]);
         }
 
         if ($this->horarioOcupado(
@@ -300,61 +348,58 @@ class CitaController extends Controller
             $cita->hora,
             $cita->id
         )) {
-            return back()->with('error', 'El médico ya tiene otra cita en ese horario.');
+            return back()->withErrors([
+                'estado' => 'El médico ya tiene otra cita en ese horario.'
+            ]);
         }
 
-        $citaPaciente = Cita::where('paciente_id', $cita->paciente_id)
+        $pacienteOcupado = Cita::where('paciente_id', $cita->paciente_id)
             ->whereDate('fecha', $cita->fecha)
             ->whereTime('hora', $cita->hora)
-            ->whereIn('estado', ['pendiente', 'confirmada'])
             ->where('id', '!=', $cita->id)
+            ->whereIn('estado', ['pendiente', 'confirmada'])
             ->exists();
 
-        if ($citaPaciente) {
-            return back()->with('error', 'El paciente tiene otra cita en ese horario.');
+        if ($pacienteOcupado) {
+            return back()->withErrors([
+                'estado' => 'El paciente ya tiene otra cita en ese horario.'
+            ]);
         }
 
-        $cita->update([
-            'estado' => 'confirmada'
-        ]);
+        $cita->update(['estado' => 'confirmada']);
 
-        return redirect()->route('recepcionista.citas')
-            ->with('success', 'La cita fue confirmada correctamente.');
+        return back()->with('success', 'Cita confirmada correctamente.');
     }
 
-    // CANCELAR CITA - RECEPCIONISTA
+    // CANCELAR CITA DESDE RECEPCIÓN
     public function cancelar($id)
     {
         $cita = Cita::findOrFail($id);
 
         if (!in_array($cita->estado, ['pendiente', 'confirmada'])) {
-            return back()->with('error', 'Esta cita no se puede cancelar.');
+            return back()->withErrors([
+                'estado' => 'Esta cita no se puede cancelar.'
+            ]);
         }
 
-        $cita->update([
-            'estado' => 'cancelada'
-        ]);
+        $cita->update(['estado' => 'cancelada']);
 
-        return redirect()->route('recepcionista.citas')
-            ->with('success', 'La cita fue cancelada correctamente.');
+        return back()->with('success', 'Cita cancelada correctamente.');
     }
 
-    // EDITAR CITA - ADMINISTRADOR
+    // EDITAR CITA ADMINISTRATIVA
     public function edit($id)
     {
         $cita = Cita::findOrFail($id);
-
         $pacientes = Paciente::orderBy('nombre')->get();
         $medicos = Medico::orderBy('nombre')->get();
 
         return view('citas.edit', compact('cita', 'pacientes', 'medicos'));
     }
 
-    // ACTUALIZAR CITA - ADMINISTRADOR
+    // ACTUALIZAR CITA ADMINISTRATIVA
     public function update(Request $request, $id)
     {
-        $cita = Cita::findOrFail($id);
-
         $request->validate([
             'paciente_id' => 'required|exists:pacientes,id',
             'medico_id' => 'required|exists:medicos,id',
@@ -364,54 +409,58 @@ class CitaController extends Controller
             'estado' => 'required|in:pendiente,confirmada,cancelada,completada',
         ]);
 
-        if (in_array($request->estado, ['pendiente', 'confirmada'])) {
-
-            if ($this->horarioOcupado(
-                $request->medico_id,
-                $request->fecha,
-                $request->hora,
-                $cita->id
-            )) {
-                return back()->withInput()->withErrors([
-                    'hora' => 'El médico ya tiene otra cita en esa fecha y hora.'
-                ]);
-            }
-
-            $citaPaciente = Cita::where('paciente_id', $request->paciente_id)
-                ->whereDate('fecha', $request->fecha)
-                ->whereTime('hora', $request->hora)
-                ->whereIn('estado', ['pendiente', 'confirmada'])
-                ->where('id', '!=', $cita->id)
-                ->exists();
-
-            if ($citaPaciente) {
-                return back()->withInput()->withErrors([
-                    'hora' => 'El paciente ya tiene otra cita en esa fecha y hora.'
-                ]);
-            }
+        if (Carbon::parse($request->fecha . ' ' . $request->hora)->isPast()) {
+            return back()->withInput()->withErrors([
+                'hora' => 'La hora seleccionada ya pasó.'
+            ]);
         }
 
-        $cita->update($request->only([
-            'paciente_id',
-            'medico_id',
-            'fecha',
-            'hora',
-            'motivo',
-            'estado',
-        ]));
+        if ($this->horarioOcupado(
+            $request->medico_id,
+            $request->fecha,
+            $request->hora,
+            $id
+        )) {
+            return back()->withInput()->withErrors([
+                'hora' => 'El médico ya tiene una cita en ese horario.'
+            ]);
+        }
+
+        $pacienteOcupado = Cita::where('paciente_id', $request->paciente_id)
+            ->whereDate('fecha', $request->fecha)
+            ->whereTime('hora', $request->hora)
+            ->where('id', '!=', $id)
+            ->whereIn('estado', ['pendiente', 'confirmada'])
+            ->exists();
+
+        if ($pacienteOcupado) {
+            return back()->withInput()->withErrors([
+                'hora' => 'El paciente ya tiene una cita en ese horario.'
+            ]);
+        }
+
+        $cita = Cita::findOrFail($id);
+
+        $cita->update([
+            'paciente_id' => $request->paciente_id,
+            'medico_id' => $request->medico_id,
+            'fecha' => $request->fecha,
+            'hora' => $request->hora,
+            'motivo' => $request->motivo,
+            'estado' => $request->estado,
+        ]);
 
         return redirect()->route('citas.index')
-            ->with('success', 'Cita médica actualizada correctamente.');
+            ->with('success', 'Cita actualizada correctamente.');
     }
 
-    // ELIMINAR CITA - ADMINISTRADOR
+    // ELIMINAR CITA ADMINISTRATIVA
     public function destroy($id)
     {
         $cita = Cita::findOrFail($id);
-
         $cita->delete();
 
         return redirect()->route('citas.index')
-            ->with('success', 'Cita médica eliminada correctamente.');
+            ->with('success', 'Cita eliminada correctamente.');
     }
 }
