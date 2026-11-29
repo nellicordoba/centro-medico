@@ -1,28 +1,41 @@
 
-<x-guest-layout>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recuperar contraseña | MEDCARE</title>
+
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
 
     <style>
-        .recovery-page {
-            width: calc(100vw - 40px);
-            max-width: 1150px;
-            position: relative;
-            left: 50%;
-            transform: translateX(-50%);
-            margin: 25px 0;
+        * {
+            box-sizing: border-box;
         }
 
-        .recovery-layout {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: #f1f3f6;
+            font-family: inherit;
+        }
+
+        .recovery-page {
+            width: calc(100% - 40px);
+            max-width: 1150px;
+            min-height: 570px;
+            margin: 45px auto;
+            display: flex;
+            align-items: stretch;
             background: #ffffff;
             border-radius: 20px;
             overflow: hidden;
             box-shadow: 0 10px 35px rgba(23, 74, 120, 0.13);
-            min-height: 570px;
         }
 
         /* IMAGEN */
         .recovery-image {
+            width: 50%;
             min-height: 570px;
             background: #eaf4fb;
             overflow: hidden;
@@ -39,6 +52,7 @@
 
         /* FORMULARIO */
         .recovery-content {
+            width: 50%;
             padding: 55px 50px;
             display: flex;
             flex-direction: column;
@@ -61,7 +75,7 @@
             color: #174a78;
             font-size: 28px;
             font-weight: 800;
-            margin-bottom: 12px;
+            margin: 0 0 12px;
         }
 
         .recovery-description {
@@ -72,25 +86,44 @@
         }
 
         .recovery-form label {
+            display: block;
             color: #174a78;
             font-weight: 700;
             font-size: 13px;
+            margin-bottom: 7px;
         }
 
         .recovery-form input {
+            display: block;
+            width: 100%;
             border: 1px solid #dbe5ee;
             border-radius: 9px;
             padding: 13px 14px;
-            width: 100%;
-            margin-top: 7px;
             color: #263445;
+            background: #ffffff;
+            font-size: 14px;
+            outline: none;
             transition: .2s;
         }
 
         .recovery-form input:focus {
             border-color: #2389b8;
             box-shadow: 0 0 0 3px rgba(35, 137, 184, 0.12);
-            outline: none;
+        }
+
+        .recovery-error {
+            color: #dc2626;
+            font-size: 12px;
+            margin-top: 7px;
+        }
+
+        .recovery-status {
+            color: #087b57;
+            background: #e5f7f1;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 13px;
+            margin-bottom: 20px;
         }
 
         .recovery-button {
@@ -131,23 +164,26 @@
             text-decoration: underline;
         }
 
-        .recovery-status {
-            margin-bottom: 20px;
-        }
-
-        /* DISEÑO RESPONSIVE */
+        /* RESPONSIVE */
         @media (max-width: 768px) {
-            .recovery-layout {
-                grid-template-columns: 1fr;
+            .recovery-page {
+                flex-direction: column;
+                margin: 20px auto;
+            }
+
+            .recovery-image,
+            .recovery-content {
+                width: 100%;
             }
 
             .recovery-image {
                 min-height: 240px;
+                height: 240px;
             }
 
             .recovery-image img {
                 min-height: 240px;
-                max-height: 300px;
+                max-height: 240px;
             }
 
             .recovery-content {
@@ -159,91 +195,80 @@
             }
         }
     </style>
+</head>
 
-    <div class="recovery-page">
+<body>
 
-        <div class="recovery-layout">
+    <main class="recovery-page">
 
-            <!-- IMAGEN INDEPENDIENTE -->
-            <div class="recovery-image">
-                <img
-                    src="{{ asset('images/recuperar-password.jpg') }}"
-                    alt="Profesional de salud en un consultorio médico"
-                >
-            </div>
-
-            <!-- FORMULARIO DE RECUPERACIÓN -->
-            <div class="recovery-content">
-
-                <div class="recovery-icon">
-                    🔐
-                </div>
-
-                <h1>Recuperar contraseña</h1>
-
-                <p class="recovery-description">
-                    ¿Olvidaste tu contraseña?
-                    Ingresa tu correo electrónico y te enviaremos
-                    un enlace para crear una nueva.
-                </p>
-
-                <!-- MENSAJE DE SESIÓN -->
-                <x-auth-session-status
-                    class="recovery-status"
-                    :status="session('status')"
-                />
-
-                <form
-                    method="POST"
-                    action="{{ route('password.email') }}"
-                    class="recovery-form"
-                >
-                    @csrf
-
-                    <div>
-                        <x-input-label
-                            for="email"
-                            value="Correo electrónico"
-                        />
-
-                        <x-text-input
-                            id="email"
-                            class="block mt-1 w-full"
-                            type="email"
-                            name="email"
-                            :value="old('email')"
-                            required
-                            autofocus
-                            autocomplete="username"
-                            placeholder="Ingresa tu correo electrónico"
-                        />
-
-                        <x-input-error
-                            :messages="$errors->get('email')"
-                            class="mt-2"
-                        />
-                    </div>
-
-                    <button
-                        type="submit"
-                        class="recovery-button"
-                    >
-                        Enviar enlace de recuperación
-                    </button>
-
-                </form>
-
-                <a
-                    href="{{ route('login') }}"
-                    class="recovery-back"
-                >
-                    ← Volver a iniciar sesión
-                </a>
-
-            </div>
-
+        <!-- IMAGEN -->
+        <div class="recovery-image">
+            <img
+                src="{{ asset('images/recuperar-password.jpg') }}"
+                alt="Profesional de salud en un consultorio médico"
+            >
         </div>
 
-    </div>
+        <!-- FORMULARIO -->
+        <section class="recovery-content">
 
-</x-guest-layout>
+            <div class="recovery-icon">
+                🔐
+            </div>
+
+            <h1>Recuperar contraseña</h1>
+
+            <p class="recovery-description">
+                ¿Olvidaste tu contraseña?
+                Ingresa tu correo electrónico y te enviaremos
+                un enlace para crear una nueva.
+            </p>
+
+            @if (session('status'))
+                <div class="recovery-status">
+                    {{ session('status') }}
+                </div>
+            @endif
+
+            <form
+                method="POST"
+                action="{{ route('password.email') }}"
+                class="recovery-form"
+            >
+                @csrf
+
+                <div>
+                    <label for="email">Correo electrónico</label>
+
+                    <input
+                        id="email"
+                        type="email"
+                        name="email"
+                        value="{{ old('email') }}"
+                        required
+                        autofocus
+                        autocomplete="username"
+                        placeholder="Ingresa tu correo electrónico"
+                    >
+
+                    @error('email')
+                        <p class="recovery-error">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <button type="submit" class="recovery-button">
+                    Enviar enlace de recuperación
+                </button>
+
+            </form>
+
+            <a href="{{ route('login') }}" class="recovery-back">
+                ← Volver a iniciar sesión
+            </a>
+
+        </section>
+
+    </main>
+
+</body>
+</html>
