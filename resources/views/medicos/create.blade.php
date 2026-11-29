@@ -96,6 +96,35 @@
                             @enderror
                         </div>
 
+                        <!-- CONTRASEÑA -->
+                        <div>
+                            <label class="block text-gray-700 font-semibold mb-2">
+                                Contraseña de acceso
+                            </label>
+                            <input type="password"
+                                   name="password"
+                                   class="w-full border-gray-300 rounded-lg shadow-sm"
+                                   minlength="8"
+                                   autocomplete="new-password"
+                                   required>
+                            @error('password')
+                                <p class="text-red-600 text-sm mt-1">{{ $message }}</p>
+                            @enderror
+                        </div>
+
+                        <!-- CONFIRMAR CONTRASEÑA -->
+                        <div>
+                            <label class="block text-gray-700 font-semibold mb-2">
+                                Confirmar contraseña
+                            </label>
+                            <input type="password"
+                                   name="password_confirmation"
+                                   class="w-full border-gray-300 rounded-lg shadow-sm"
+                                   minlength="8"
+                                   autocomplete="new-password"
+                                   required>
+                        </div>
+
                     </div>
 
                     <div class="flex flex-wrap gap-3 mt-8">
