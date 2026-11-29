@@ -6,6 +6,21 @@
             Registro de paciente
         </h2>
 
+        {{-- Errores generales --}}
+        @if ($errors->any())
+            <div class="mb-4 rounded-lg bg-red-50 border border-red-200 p-3">
+                <p class="text-sm font-semibold text-red-700 mb-1">
+                    No fue posible completar el registro:
+                </p>
+
+                <ul class="list-disc pl-5 text-sm text-red-600">
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+
         <div>
             <x-input-label for="name" value="Nombre" />
             <x-text-input id="name" class="block mt-1 w-full"
