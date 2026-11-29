@@ -1,3 +1,4 @@
+
 <x-app-layout>
 
     <style>
@@ -10,12 +11,6 @@
             border-radius: 16px;
             margin-bottom: 30px;
             box-shadow: 0 5px 18px rgba(23, 74, 120, 0.15);
-        }
-
-        .welcome-box h1 {
-            font-size: 28px;
-            font-weight: 800;
-            margin-bottom: 10px;
         }
 
         .welcome-box p { color: #e3f2fd; font-size: 15px; }
@@ -108,21 +103,21 @@
 
         @media (max-width: 640px) {
             .welcome-box { padding: 25px; }
-            .welcome-box h1 { font-size: 23px; }
         }
     </style>
 
     <div class="dashboard-container">
         <div class="max-w-7xl mx-auto px-6">
 
+            <!-- BIENVENIDA -->
             <div class="welcome-box">
-                <h1>¡Bienvenido a tu portal médico!</h1>
                 <p>
-                    Gestiona tus actividades médicas, consulta tus citas
-                    y revisa la información de tus pacientes asignados.
+                    Organiza tu agenda y consulta la información
+                    de tus pacientes desde un solo lugar.
                 </p>
             </div>
 
+            <!-- RESUMEN -->
             <h2 class="dashboard-subtitle">Mi resumen profesional</h2>
 
             <div class="dashboard-grid">
@@ -147,6 +142,7 @@
 
             </div>
 
+            <!-- ACCESOS -->
             <h2 class="dashboard-subtitle">Accesos rápidos</h2>
 
             <div class="quick-grid">
@@ -155,28 +151,26 @@
                     <div class="quick-icon">📅</div>
                     <h3>Agenda médica</h3>
                     <p>
-                        Consulta las citas programadas y organiza
-                        tus actividades profesionales.
+                        Consulta las citas programadas
+                        y organiza tu agenda.
                     </p>
-                    <span class="module-label">Módulo disponible</span>
                 </a>
 
                 <a href="{{ route('medico.mis-citas') }}" class="quick-card">
                     <div class="quick-icon">👥</div>
                     <h3>Mis pacientes</h3>
                     <p>
-                        Consulta los pacientes que tienes
-                        asignados para atención médica.
+                        Consulta los pacientes asignados
+                        para atención médica.
                     </p>
-                    <span class="module-label">Módulo disponible</span>
                 </a>
 
                 <a href="{{ route('medico.mis-citas') }}" class="quick-card">
                     <div class="quick-icon">📝</div>
                     <h3>Registrar consulta</h3>
                     <p>
-                        Accede a tu agenda para seleccionar la cita
-                        correspondiente y registrar la atención.
+                        Accede a tu agenda para seleccionar
+                        la cita y registrar la atención.
                     </p>
                     <span class="module-label">Acceder a mi agenda</span>
                 </a>
@@ -185,10 +179,9 @@
                     <div class="quick-icon">👤</div>
                     <h3>Mi perfil</h3>
                     <p>
-                        Consulta y actualiza los datos
+                        Actualiza los datos
                         de tu cuenta profesional.
                     </p>
-                    <span class="module-label">Módulo disponible</span>
                 </a>
 
             </div>

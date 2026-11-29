@@ -209,7 +209,23 @@
         <aside class="sidebar">
 
             <div class="brand">
-                <div class="brand-icon">+</div>
+                <div class="brand-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg"
+                         width="27"
+                         height="27"
+                         viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="#174a78"
+                         stroke-width="1.8"
+                         stroke-linecap="round"
+                         stroke-linejoin="round">
+                        <path d="M6 3v6a6 6 0 0 0 12 0V3"/>
+                        <path d="M4 3h4"/>
+                        <path d="M16 3h4"/>
+                        <path d="M12 15v2a4 4 0 0 0 8 0v-1"/>
+                        <circle cx="20" cy="14" r="2"/>
+                    </svg>
+                </div>
                 <div>
                     <h2>MEDCARE</h2>
                     <small>Sistema de gestión</small>
@@ -372,13 +388,13 @@
 
                 <h3>
                     @if(Auth::user()->rol === 'administrador')
-                        Panel de administración MEDCARE
+                        Panel de administración | MEDCARE
                     @elseif(Auth::user()->rol === 'medico')
-                        Panel médico MEDCARE
+                        Panel médico | MEDCARE
                     @elseif(Auth::user()->rol === 'paciente')
-                        Portal del paciente MEDCARE
+                        Portal del paciente | MEDCARE
                     @elseif(Auth::user()->rol === 'recepcionista')
-                        Panel de recepción MEDCARE
+                        Panel de recepción | MEDCARE
                     @endif
                 </h3>
 

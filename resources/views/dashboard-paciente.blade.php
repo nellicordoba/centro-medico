@@ -1,3 +1,4 @@
+
 <x-app-layout>
 
     <style>
@@ -12,12 +13,6 @@
             border-radius: 16px;
             margin-bottom: 30px;
             box-shadow: 0 5px 18px rgba(23, 74, 120, 0.15);
-        }
-
-        .welcome-box h1 {
-            font-size: 28px;
-            font-weight: 800;
-            margin-bottom: 10px;
         }
 
         .welcome-box p {
@@ -110,24 +105,9 @@
             line-height: 1.6;
         }
 
-        .module-label {
-            display: inline-block;
-            margin-top: 14px;
-            font-size: 11px;
-            font-weight: 700;
-            color: #166534;
-            background: #dcfce7;
-            padding: 5px 10px;
-            border-radius: 20px;
-        }
-
         @media (max-width: 640px) {
             .welcome-box {
                 padding: 25px;
-            }
-
-            .welcome-box h1 {
-                font-size: 23px;
             }
         }
     </style>
@@ -135,15 +115,15 @@
     <div class="dashboard-container">
         <div class="max-w-7xl mx-auto px-6">
 
+            <!-- BIENVENIDA -->
             <div class="welcome-box">
-                <h1>¡Bienvenido a tu portal de paciente!</h1>
-
                 <p>
-                    Desde aquí puedes gestionar tus citas y consultar
-                    tu información médica de manera sencilla y segura.
+                    Gestiona tus citas y consulta tu información
+                    médica desde un solo lugar.
                 </p>
             </div>
 
+            <!-- MI INFORMACIÓN -->
             <h2 class="dashboard-subtitle">
                 Mi información
             </h2>
@@ -174,8 +154,9 @@
 
             </div>
 
+            <!-- SERVICIOS -->
             <h2 class="dashboard-subtitle">
-                Servicios disponibles
+                Servicios
             </h2>
 
             <div class="quick-grid">
@@ -186,11 +167,9 @@
                     <h3>Solicitar una cita</h3>
 
                     <p>
-                        Solicita una cita médica seleccionando
-                        el médico que necesitas.
+                        Solicita una cita médica según
+                        la especialidad que necesitas.
                     </p>
-
-                    <span class="module-label">Módulo disponible</span>
                 </a>
 
                 <a href="{{ route('citas.paciente') }}" class="quick-card">
@@ -199,11 +178,9 @@
                     <h3>Mis citas médicas</h3>
 
                     <p>
-                        Consulta tus citas programadas y revisa
+                        Consulta tus citas y revisa
                         el estado de tus solicitudes.
                     </p>
-
-                    <span class="module-label">Módulo disponible</span>
                 </a>
 
                 <a href="{{ route('profile.edit') }}" class="quick-card">
@@ -212,11 +189,9 @@
                     <h3>Mi perfil</h3>
 
                     <p>
-                        Consulta y actualiza la información
+                        Actualiza los datos
                         de tu cuenta personal.
                     </p>
-
-                    <span class="module-label">Módulo disponible</span>
                 </a>
 
                 <a href="{{ route('historial.paciente') }}" class="quick-card">
@@ -225,11 +200,9 @@
                     <h3>Mi historial médico</h3>
 
                     <p>
-                        Consulta tus diagnósticos, tratamientos
-                        y registros de atención médica.
+                        Consulta tus registros
+                        de atención médica.
                     </p>
-
-                    <span class="module-label">Módulo disponible</span>
                 </a>
 
             </div>

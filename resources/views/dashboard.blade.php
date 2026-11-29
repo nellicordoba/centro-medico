@@ -1,3 +1,4 @@
+
 <x-app-layout>
 
     <style>
@@ -12,12 +13,6 @@
             border-radius: 16px;
             margin-bottom: 30px;
             box-shadow: 0 5px 18px rgba(23, 74, 120, 0.15);
-        }
-
-        .welcome-box h1 {
-            font-size: 28px;
-            font-weight: 800;
-            margin-bottom: 10px;
         }
 
         .welcome-box p {
@@ -152,24 +147,20 @@
             .welcome-box {
                 padding: 25px;
             }
-
-            .welcome-box h1 {
-                font-size: 23px;
-            }
         }
     </style>
 
     <div class="dashboard-container">
         <div class="max-w-7xl mx-auto px-6">
 
+            <!-- Mensaje principal -->
             <div class="welcome-box">
-                <h1>¡Bienvenido al Centro Médico!</h1>
                 <p>
-                    Administra la información y los servicios de tu centro médico
-                    desde un solo lugar.
+                    Administra tu centro médico de forma fácil y organizada.
                 </p>
             </div>
 
+            <!-- Resumen general -->
             <h2 class="dashboard-subtitle">
                 Resumen general
             </h2>
@@ -236,6 +227,7 @@
 
             </div>
 
+            <!-- Accesos rápidos -->
             <h2 class="dashboard-subtitle">
                 Accesos rápidos
             </h2>
@@ -245,23 +237,19 @@
                 <!-- Pacientes -->
                 <a href="{{ route('pacientes.index') }}" class="quick-card">
                     <div class="quick-icon">👥</div>
-                    <h3>Gestión de pacientes</h3>
+                    <h3>Pacientes</h3>
                     <p>
-                        Registrar, consultar, editar y administrar
-                        la información de los pacientes.
+                        Registrar, consultar y actualizar la información de los pacientes.
                     </p>
-                    <span class="module-label">Módulo disponible</span>
                 </a>
 
                 <!-- Médicos -->
                 <a href="{{ route('medicos.index') }}" class="quick-card">
                     <div class="quick-icon">🩺</div>
-                    <h3>Gestión de médicos</h3>
+                    <h3>Médicos</h3>
                     <p>
-                        Administrar los datos personales,
-                        identificaciones y especialidades médicas.
+                        Administrar los datos y las especialidades del personal médico.
                     </p>
-                    <span class="module-label">Módulo disponible</span>
                 </a>
 
                 <!-- Citas -->
@@ -269,33 +257,26 @@
                     <div class="quick-icon">📅</div>
                     <h3>Citas médicas</h3>
                     <p>
-                        Organizar horarios, asignar médicos
-                        y programar citas para los pacientes.
+                        Consultar y gestionar la programación de citas.
                     </p>
-                    <span class="module-label">Módulo disponible</span>
                 </a>
 
                 <!-- Horarios de médicos -->
                 <a href="{{ route('disponibilidades-medicos.index') }}" class="quick-card">
                     <div class="quick-icon">🕒</div>
-                    <h3>Horarios de médicos</h3>
+                    <h3>Horarios médicos</h3>
                     <p>
-                        Registrar, consultar y administrar los días,
-                        horas de atención y duración de las consultas
-                        de cada médico.
+                        Configurar los días y las horas de atención de cada médico.
                     </p>
-                    <span class="module-label">Módulo disponible</span>
                 </a>
 
                 <!-- Recepcionistas -->
                 <a href="{{ route('usuarios.index') }}" class="quick-card">
                     <div class="quick-icon">🧑‍💼</div>
-                    <h3>Gestión de recepcionistas</h3>
+                    <h3>Recepcionistas</h3>
                     <p>
-                        Registrar nuevas cuentas de recepción
-                        y consultar los recepcionistas del centro médico.
+                        Registrar cuentas y administrar el personal de recepción.
                     </p>
-                    <span class="module-label">Módulo disponible</span>
                 </a>
 
                 <!-- Reportes -->
@@ -303,8 +284,7 @@
                     <div class="quick-icon">📊</div>
                     <h3>Reportes</h3>
                     <p>
-                        Consultar estadísticas e información
-                        general sobre el funcionamiento del centro médico.
+                        Estadísticas e informes generales del centro médico.
                     </p>
                     <span class="module-label">Próximamente</span>
                 </div>

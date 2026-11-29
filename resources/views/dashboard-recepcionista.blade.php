@@ -13,12 +13,6 @@
             box-shadow: 0 5px 18px rgba(23, 74, 120, 0.15);
         }
 
-        .welcome-box h1 {
-            font-size: 28px;
-            font-weight: 800;
-            margin-bottom: 10px;
-        }
-
         .welcome-box p {
             color: #e3f2fd;
             font-size: 15px;
@@ -108,26 +102,10 @@
             color: #718096;
             line-height: 1.6;
         }
-
-        .module-label {
-            display: inline-block;
-            margin-top: 14px;
-            font-size: 11px;
-            font-weight: 700;
-            color: #64748b;
-            background: #f1f5f9;
-            padding: 5px 10px;
-            border-radius: 20px;
-        }
-
-        .available-label {
-            color: #087c61;
-            background: #e5f7f1;
-        }
-
+        
         @media (max-width: 640px) {
             .welcome-box { padding: 25px; }
-            .welcome-box h1 { font-size: 23px; }
+
         }
     </style>
 
@@ -136,11 +114,9 @@
 
             <!-- BIENVENIDA -->
             <div class="welcome-box">
-                <h1>¡Bienvenido al área de recepción!</h1>
                 <p>
-                    Gestiona la atención de los pacientes,
-                    organiza las citas y apoya el funcionamiento
-                    del centro médico.
+                    Organiza las citas y facilita la atención
+                    de los pacientes de forma sencilla.
                 </p>
             </div>
 
@@ -189,14 +165,9 @@
                     <div class="quick-icon">👥</div>
                     <h3>Consultar pacientes</h3>
                     <p>
-                        Consulta todos los pacientes registrados
-                        en el centro médico y revisa sus datos
-                        personales y de contacto.
+                        Revisa los pacientes registrados
+                        y sus datos personales y de contacto.
                     </p>
-
-                    <span class="module-label available-label">
-                        Módulo disponible
-                    </span>
                 </a>
 
                 <!-- REGISTRAR PACIENTE -->
@@ -206,13 +177,9 @@
                     <div class="quick-icon">➕</div>
                     <h3>Registrar paciente</h3>
                     <p>
-                        Registra nuevos pacientes y guarda
-                        su información en el sistema.
+                        Registra nuevos pacientes
+                        y guarda su información en el sistema.
                     </p>
-
-                    <span class="module-label available-label">
-                        Módulo disponible
-                    </span>
                 </a>
 
                 <!-- GESTIONAR CITAS -->
@@ -222,13 +189,9 @@
                     <div class="quick-icon">📅</div>
                     <h3>Gestionar citas</h3>
                     <p>
-                        Revisa las solicitudes, confirma las citas
-                        y cancela aquellas que no puedan realizarse.
+                        Revisa las solicitudes y administra
+                        las citas médicas.
                     </p>
-
-                    <span class="module-label available-label">
-                        Módulo disponible
-                    </span>
                 </a>
 
                 <!-- CONSULTAR MÉDICOS -->
@@ -239,12 +202,8 @@
                     <h3>Consultar médicos</h3>
                     <p>
                         Consulta los médicos registrados,
-                        sus especialidades y datos de contacto.
+                        sus especialidades y contactos.
                     </p>
-
-                    <span class="module-label available-label">
-                        Módulo disponible
-                    </span>
                 </a>
 
                 <!-- HORARIOS DE MÉDICOS -->
@@ -255,12 +214,8 @@
                     <h3>Horarios de médicos</h3>
                     <p>
                         Consulta y administra los horarios
-                        de disponibilidad del personal médico.
+                        de atención del personal médico.
                     </p>
-
-                    <span class="module-label available-label">
-                        Módulo disponible
-                    </span>
                 </a>
 
                 <!-- PERFIL -->
@@ -270,13 +225,9 @@
                     <div class="quick-icon">👤</div>
                     <h3>Mi perfil</h3>
                     <p>
-                        Consulta y actualiza los datos
+                        Actualiza los datos
                         de tu cuenta.
                     </p>
-
-                    <span class="module-label available-label">
-                        Módulo disponible
-                    </span>
                 </a>
 
             </div>
