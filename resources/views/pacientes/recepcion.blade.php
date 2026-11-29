@@ -1,9 +1,8 @@
+
 <x-app-layout>
 
     <style>
-        .pacientes-container {
-            padding: 30px 0;
-        }
+        .dashboard-container { padding: 30px 0; }
 
         .welcome-box {
             background: linear-gradient(120deg, #174a78, #2389b8);
@@ -25,249 +24,272 @@
             font-size: 15px;
         }
 
-        .pacientes-subtitle {
+        .dashboard-subtitle {
             font-size: 21px;
             font-weight: 800;
             color: #174a78;
             margin-bottom: 20px;
         }
 
-        .pacientes-card {
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 22px;
+            margin-bottom: 35px;
+        }
+
+        .stat-card {
             background: #ffffff;
             padding: 24px;
             border-radius: 14px;
             box-shadow: 0 4px 15px rgba(0,0,0,0.05);
-            border: 1px solid #e8edf3;
-            margin-bottom: 25px;
+            border-left: 5px solid #2584b8;
         }
 
-        .pacientes-info {
+        .stat-icon, .quick-icon {
+            width: 55px;
+            height: 55px;
+            border-radius: 13px;
             display: flex;
-            justify-content: space-between;
             align-items: center;
-            flex-wrap: wrap;
-            gap: 15px;
-            margin-bottom: 22px;
+            justify-content: center;
+            font-size: 29px;
+            margin-bottom: 17px;
+            background: #eaf4fb;
         }
 
-        .pacientes-info p {
+        .stat-card h3 {
             color: #718096;
             font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 8px;
         }
 
-        .pacientes-info strong {
+        .stat-card strong {
             color: #174a78;
             font-size: 22px;
             font-weight: 800;
         }
 
-        .pacientes-table-container {
-            width: 100%;
-            overflow-x: auto;
+        .quick-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
         }
 
-        .pacientes-table {
-            width: 100%;
-            border-collapse: collapse;
-        }
-
-        .pacientes-table thead {
-            background: #eaf4fb;
-        }
-
-        .pacientes-table th {
-            color: #174a78;
-            font-size: 13px;
-            font-weight: 800;
-            padding: 15px;
-            text-align: left;
-            white-space: nowrap;
-        }
-
-        .pacientes-table td {
-            padding: 15px;
-            font-size: 14px;
-            color: #263445;
-            border-bottom: 1px solid #e8edf3;
-        }
-
-        .pacientes-table tbody tr:hover {
-            background: #f8fbfd;
-        }
-
-        .paciente-nombre {
-            font-weight: 700;
-            color: #174a78;
-        }
-
-        .pacientes-button {
-            display: inline-block;
-            background: #174a78;
-            color: #ffffff;
-            padding: 11px 18px;
-            border-radius: 9px;
-            font-size: 13px;
-            font-weight: 700;
+        .quick-card {
+            background: #ffffff;
+            padding: 25px;
+            border-radius: 14px;
             text-decoration: none;
+            color: #263445;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            border: 1px solid #e8edf3;
             transition: .2s;
+            display: block;
+            cursor: pointer;
         }
 
-        .pacientes-button:hover {
-            background: #2389b8;
-            transform: translateY(-2px);
+        .quick-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 9px 22px rgba(0,0,0,0.09);
+            border-color: #2584b8;
         }
 
-        .pacientes-button-secondary {
-            background: #eaf4fb;
-            color: #174a78;
-        }
-
-        .pacientes-button-secondary:hover {
-            background: #d7eaf7;
-            color: #174a78;
-        }
-
-        .empty-pacientes {
-            text-align: center;
-            padding: 45px 20px;
-            color: #718096;
-        }
-
-        .empty-pacientes div {
-            font-size: 42px;
-            margin-bottom: 12px;
-        }
-
-        .empty-pacientes h3 {
-            color: #174a78;
+        .quick-card h3 {
             font-size: 17px;
             font-weight: 800;
-            margin-bottom: 7px;
+            color: #174a78;
+            margin-bottom: 8px;
+        }
+
+        .quick-card p {
+            font-size: 13px;
+            color: #718096;
+            line-height: 1.6;
+        }
+
+        .module-label {
+            display: inline-block;
+            margin-top: 14px;
+            font-size: 11px;
+            font-weight: 700;
+            color: #64748b;
+            background: #f1f5f9;
+            padding: 5px 10px;
+            border-radius: 20px;
+        }
+
+        .available-label {
+            color: #087c61;
+            background: #e5f7f1;
         }
 
         @media (max-width: 640px) {
-            .welcome-box {
-                padding: 25px;
-            }
-
-            .welcome-box h1 {
-                font-size: 23px;
-            }
-
-            .pacientes-info {
-                align-items: flex-start;
-            }
+            .welcome-box { padding: 25px; }
+            .welcome-box h1 { font-size: 23px; }
         }
     </style>
 
-    <div class="pacientes-container">
+    <div class="dashboard-container">
         <div class="max-w-7xl mx-auto px-6">
 
-            {{-- ENCABEZADO --}}
+            <!-- BIENVENIDA -->
             <div class="welcome-box">
-                <h1>Directorio de pacientes</h1>
+                <h1>¡Bienvenido al área de recepción!</h1>
                 <p>
-                    Consulta la información de los pacientes registrados
-                    en el centro médico y gestiona sus datos de registro.
+                    Gestiona la atención de los pacientes,
+                    organiza las citas y apoya el funcionamiento
+                    del centro médico.
                 </p>
             </div>
 
-            {{-- TÍTULO --}}
-            <h2 class="pacientes-subtitle">
-                Pacientes registrados
+            <!-- RESUMEN -->
+            <h2 class="dashboard-subtitle">
+                Resumen de recepción
             </h2>
 
-            <div class="pacientes-card">
+            <div class="dashboard-grid">
 
-                <div class="pacientes-info">
-
-                    <div>
-                        <p>Total de pacientes registrados</p>
-                        <strong>{{ $pacientes->count() }}</strong>
-                    </div>
-
-                    <div class="flex flex-wrap gap-3">
-
-                        <a href="{{ route('dashboard.recepcionista') }}"
-                           class="pacientes-button pacientes-button-secondary">
-                            ← Volver al panel
-                        </a>
-
-                        <a href="{{ route('recepcionista.pacientes.create') }}"
-                           class="pacientes-button">
-                            + Registrar paciente
-                        </a>
-
-                    </div>
-
+                <div class="stat-card">
+                    <div class="stat-icon">👥</div>
+                    <h3>Pacientes</h3>
+                    <strong>Consultar</strong>
                 </div>
 
-                {{-- TABLA DE PACIENTES --}}
-                <div class="pacientes-table-container">
-
-                    <table class="pacientes-table">
-
-                        <thead>
-                            <tr>
-                                <th>Nombre completo</th>
-                                <th>Identificación</th>
-                                <th>Correo electrónico</th>
-                                <th>Teléfono</th>
-                                <th>Fecha de nacimiento</th>
-                            </tr>
-                        </thead>
-
-                        <tbody>
-
-                            @forelse($pacientes as $paciente)
-
-                                <tr>
-                                    <td class="paciente-nombre">
-                                        {{ $paciente->nombre }}
-                                        {{ $paciente->apellido }}
-                                    </td>
-
-                                    <td>
-                                        {{ $paciente->identificacion }}
-                                    </td>
-
-                                    <td>
-                                        {{ $paciente->email }}
-                                    </td>
-
-                                    <td>
-                                        {{ $paciente->telefono ?? 'No registrado' }}
-                                    </td>
-
-                                    <td>
-                                        {{ $paciente->fecha_nacimiento
-                                            ? \Carbon\Carbon::parse($paciente->fecha_nacimiento)->format('d/m/Y')
-                                            : 'No registrada' }}
-                                    </td>
-                                </tr>
-
-                            @empty
-
-                                <tr>
-                                    <td colspan="5">
-                                        <div class="empty-pacientes">
-                                            <div>👥</div>
-                                            <h3>No hay pacientes registrados</h3>
-                                            <p>
-                                                Cuando registres pacientes,
-                                                aparecerán en este directorio.
-                                            </p>
-                                        </div>
-                                    </td>
-                                </tr>
-
-                            @endforelse
-
-                        </tbody>
-
-                    </table>
-
+                <div class="stat-card" style="border-left-color:#20a58a;">
+                    <div class="stat-icon" style="background:#e5f7f1;">
+                        📅
+                    </div>
+                    <h3>Agenda de citas</h3>
+                    <strong>Gestionar</strong>
                 </div>
+
+                <div class="stat-card" style="border-left-color:#e5ad35;">
+                    <div class="stat-icon" style="background:#fff7e5;">
+                        ⏳
+                    </div>
+                    <h3>Solicitudes pendientes</h3>
+                    <strong>Revisar</strong>
+                </div>
+
+            </div>
+
+            <!-- ACCESOS RÁPIDOS -->
+            <h2 class="dashboard-subtitle">
+                Accesos rápidos
+            </h2>
+
+            <div class="quick-grid">
+
+                <!-- CONSULTAR PACIENTES -->
+                <a href="{{ route('recepcionista.pacientes.index') }}"
+                   class="quick-card">
+
+                    <div class="quick-icon">👥</div>
+
+                    <h3>Consultar pacientes</h3>
+
+                    <p>
+                        Consulta todos los pacientes registrados
+                        en el centro médico y revisa sus datos
+                        personales y de contacto.
+                    </p>
+
+                    <span class="module-label available-label">
+                        Módulo disponible
+                    </span>
+                </a>
+
+                <!-- REGISTRAR PACIENTE -->
+                <a href="{{ route('recepcionista.pacientes.create') }}"
+                   class="quick-card">
+
+                    <div class="quick-icon">➕</div>
+
+                    <h3>Registrar paciente</h3>
+
+                    <p>
+                        Registra nuevos pacientes y guarda
+                        su información en el sistema.
+                    </p>
+
+                    <span class="module-label available-label">
+                        Módulo disponible
+                    </span>
+                </a>
+
+                <!-- GESTIONAR CITAS -->
+                <a href="{{ route('recepcionista.citas') }}"
+                   class="quick-card">
+
+                    <div class="quick-icon">📅</div>
+
+                    <h3>Gestionar citas</h3>
+
+                    <p>
+                        Revisa las solicitudes, confirma las citas
+                        y cancela aquellas que no puedan realizarse.
+                    </p>
+
+                    <span class="module-label available-label">
+                        Módulo disponible
+                    </span>
+                </a>
+
+                <!-- CONSULTAR MÉDICOS -->
+                <a href="{{ route('recepcionista.medicos.index') }}"
+                   class="quick-card">
+
+                    <div class="quick-icon">🩺</div>
+
+                    <h3>Consultar médicos</h3>
+
+                    <p>
+                        Consulta los médicos registrados,
+                        sus especialidades y datos de contacto.
+                    </p>
+
+                    <span class="module-label available-label">
+                        Módulo disponible
+                    </span>
+                </a>
+
+                <!-- HORARIOS DE MÉDICOS -->
+                <a href="{{ route('disponibilidades-medicos.index') }}"
+                   class="quick-card">
+
+                    <div class="quick-icon">🕒</div>
+
+                    <h3>Horarios de médicos</h3>
+
+                    <p>
+                        Consulta y administra los horarios
+                        de disponibilidad del personal médico.
+                    </p>
+
+                    <span class="module-label available-label">
+                        Módulo disponible
+                    </span>
+                </a>
+
+                <!-- PERFIL -->
+                <a href="{{ route('profile.edit') }}"
+                   class="quick-card">
+
+                    <div class="quick-icon">👤</div>
+
+                    <h3>Mi perfil</h3>
+
+                    <p>
+                        Consulta y actualiza los datos
+                        de tu cuenta.
+                    </p>
+
+                    <span class="module-label available-label">
+                        Módulo disponible
+                    </span>
+                </a>
 
             </div>
 
