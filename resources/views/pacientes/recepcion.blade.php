@@ -90,13 +90,6 @@
                         Total de pacientes: {{ $pacientes->count() }}
                     </p>
                 </div>
-
-                <a href="{{ route('recepcionista.pacientes.create') }}"
-                   class="btn-primary">
-                    + Registrar paciente
-                </a>
-            </div>
-
             <div class="table-container">
                 <table class="patients-table">
                     <thead>
