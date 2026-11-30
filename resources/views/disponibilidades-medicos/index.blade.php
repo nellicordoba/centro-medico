@@ -40,25 +40,104 @@
             background: white;
             border-radius: 14px;
             padding: 20px;
-            overflow-x: auto;
             box-shadow: 0 4px 15px rgba(0,0,0,.07);
         }
 
-        .tabla-horarios {
-            width: 100%;
-            border-collapse: collapse;
+        .medico-acordeon {
+            border: 1px solid #dbe5ed;
+            border-radius: 12px;
+            margin-bottom: 13px;
+            overflow: hidden;
         }
 
-        .tabla-horarios th {
-            background: #edf5fa;
+        .medico-acordeon summary {
+            list-style: none;
+            cursor: pointer;
+            padding: 18px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            background: #f4f8fb;
+            transition: background .2s;
+        }
+
+        .medico-acordeon summary::-webkit-details-marker {
+            display: none;
+        }
+
+        .medico-acordeon summary:hover {
+            background: #eaf3f9;
+        }
+
+        .medico-info strong {
+            display: block;
             color: #174a78;
-            padding: 14px;
-            text-align: left;
+            font-size: 16px;
         }
 
-        .tabla-horarios td {
-            padding: 14px;
+        .medico-info span {
+            display: block;
+            color: #64748b;
+            font-size: 13px;
+            margin-top: 4px;
+        }
+
+        .medico-derecha {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .cantidad-dias {
+            background: #dbeafe;
+            color: #174a78;
+            padding: 6px 11px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .flecha {
+            color: #174a78;
+            font-size: 20px;
+            transition: transform .2s;
+        }
+
+        .medico-acordeon[open] .flecha {
+            transform: rotate(180deg);
+        }
+
+        .contenido-horarios {
+            padding: 18px 20px;
+            background: white;
+        }
+
+        .fila-dia {
+            display: grid;
+            grid-template-columns: 1fr 1.5fr 1fr 1fr;
+            gap: 12px;
+            align-items: center;
+            padding: 13px 10px;
             border-bottom: 1px solid #e5e7eb;
+        }
+
+        .fila-dia:last-child {
+            border-bottom: none;
+        }
+
+        .nombre-dia {
+            color: #174a78;
+            font-weight: bold;
+        }
+
+        .horario-texto {
+            color: #334155;
+        }
+
+        .duracion-texto {
+            color: #64748b;
+            font-size: 13px;
         }
 
         .estado-activo {
@@ -68,6 +147,7 @@
             border-radius: 20px;
             font-size: 12px;
             font-weight: bold;
+            display: inline-block;
         }
 
         .estado-inactivo {
@@ -77,6 +157,13 @@
             border-radius: 20px;
             font-size: 12px;
             font-weight: bold;
+            display: inline-block;
+        }
+
+        .acciones-dia {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
         }
 
         .accion {
@@ -84,8 +171,7 @@
             padding: 7px 11px;
             border-radius: 7px;
             text-decoration: none;
-            font-size: 13px;
-            margin: 2px;
+            font-size: 12px;
         }
 
         .editar {
@@ -118,6 +204,36 @@
             padding: 35px;
             color: #64748b;
         }
+
+        .encabezados-dias {
+            display: grid;
+            grid-template-columns: 1fr 1.5fr 1fr 1fr;
+            gap: 12px;
+            padding: 10px;
+            color: #174a78;
+            font-size: 12px;
+            font-weight: bold;
+            background: #edf5fa;
+            border-radius: 8px;
+        }
+
+        @media(max-width: 750px) {
+            .fila-dia {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .encabezados-dias {
+                display: none;
+            }
+
+            .medico-acordeon summary {
+                padding: 15px;
+            }
+
+            .contenido-horarios {
+                padding: 12px;
+            }
+        }
     </style>
 
     <div class="horarios-container">
@@ -148,108 +264,136 @@
                 Horarios registrados
             </h3>
 
-            <table class="tabla-horarios">
+            @php
+                $gruposMedicos = $disponibilidades->groupBy('medico_id');
 
-                <thead>
-                    <tr>
-                        <th>Médico</th>
-                        <th>Especialidad</th>
-                        <th>Día</th>
-                        <th>Horario</th>
-                        <th>Duración</th>
-                        <th>Estado</th>
-                        <th>Acciones</th>
-                    </tr>
-                </thead>
+                $dias = [
+                    1 => 'Lunes',
+                    2 => 'Martes',
+                    3 => 'Miércoles',
+                    4 => 'Jueves',
+                    5 => 'Viernes',
+                    6 => 'Sábado',
+                ];
+            @endphp
 
-                <tbody>
+            @forelse($gruposMedicos as $medicoId => $horarios)
 
-                    @forelse($disponibilidades as $disponibilidad)
+                @php
+                    $medico = $horarios->first()->medico;
 
-                        <tr>
-                            <td>
-                                {{ $disponibilidad->medico->nombre ?? '' }}
-                                {{ $disponibilidad->medico->apellido ?? '' }}
-                            </td>
+                    $horariosOrdenados = $horarios->sortBy('dia_semana');
 
-                            <td>
-                                {{ $disponibilidad->medico->especialidad ?? 'No disponible' }}
-                            </td>
+                    $cantidadDias = $horariosOrdenados->count();
+                @endphp
 
-                            <td>
-                                @php
-                                    $dias = [
-                                        0 => 'Domingo',
-                                        1 => 'Lunes',
-                                        2 => 'Martes',
-                                        3 => 'Miércoles',
-                                        4 => 'Jueves',
-                                        5 => 'Viernes',
-                                        6 => 'Sábado'
-                                    ];
-                                @endphp
+                <details class="medico-acordeon">
 
-                                {{ $dias[$disponibilidad->dia_semana] ?? 'No definido' }}
-                            </td>
+                    <summary>
 
-                            <td>
-                                {{ \Carbon\Carbon::parse($disponibilidad->hora_inicio)->format('h:i A') }}
-                                -
-                                {{ \Carbon\Carbon::parse($disponibilidad->hora_fin)->format('h:i A') }}
-                            </td>
+                        <div class="medico-info">
+                            <strong>
+                                {{ $medico->nombre ?? '' }}
+                                {{ $medico->apellido ?? '' }}
+                            </strong>
 
-                            <td>
-                                {{ $disponibilidad->duracion_consulta }} minutos
-                            </td>
+                            <span>
+                                {{ $medico->especialidad ?? 'Especialidad no disponible' }}
+                            </span>
+                        </div>
 
-                            <td>
-                                @if($disponibilidad->activo)
-                                    <span class="estado-activo">Activo</span>
-                                @else
-                                    <span class="estado-inactivo">Inactivo</span>
-                                @endif
-                            </td>
+                        <div class="medico-derecha">
 
-                            <td>
-                                <a href="{{ route('disponibilidades-medicos.edit', $disponibilidad->id) }}"
-                                   class="accion editar">
-                                    Editar
-                                </a>
+                            <span class="cantidad-dias">
+                                {{ $cantidadDias }}
+                                {{ $cantidadDias === 1 ? 'día disponible' : 'días disponibles' }}
+                            </span>
 
-                                <a href="{{ route('disponibilidades-medicos.show', $disponibilidad->id) }}"
-                                   class="accion ver">
-                                    Ver
-                                </a>
+                            <span class="flecha">⌄</span>
 
-                                <form action="{{ route('disponibilidades-medicos.destroy', $disponibilidad->id) }}"
-                                      method="POST"
-                                      style="display:inline;"
-                                      onsubmit="return confirm('¿Estás seguro de eliminar este horario?')">
+                        </div>
 
-                                    @csrf
-                                    @method('DELETE')
+                    </summary>
 
-                                    <button type="submit" class="accion eliminar">
-                                        Eliminar
-                                    </button>
+                    <div class="contenido-horarios">
 
-                                </form>
-                            </td>
-                        </tr>
+                        <div class="encabezados-dias">
+                            <span>DÍA</span>
+                            <span>HORARIO</span>
+                            <span>DURACIÓN</span>
+                            <span>ESTADO Y ACCIONES</span>
+                        </div>
 
-                    @empty
+                        @foreach($horariosOrdenados as $disponibilidad)
 
-                        <tr>
-                            <td colspan="7" class="vacio">
-                                Todavía no hay horarios registrados.
-                            </td>
-                        </tr>
+                            <div class="fila-dia">
 
-                    @endforelse
+                                <div class="nombre-dia">
+                                    {{ $dias[$disponibilidad->dia_semana] ?? 'No definido' }}
+                                </div>
 
-                </tbody>
+                                <div class="horario-texto">
+                                    {{ \Carbon\Carbon::parse($disponibilidad->hora_inicio)->format('h:i A') }}
+                                    -
+                                    {{ \Carbon\Carbon::parse($disponibilidad->hora_fin)->format('h:i A') }}
+                                </div>
 
-            </table>
+                                <div class="duracion-texto">
+                                    {{ $disponibilidad->duracion_consulta }} minutos
+                                </div>
+
+                                <div>
+
+                                    @if($disponibilidad->activo)
+                                        <span class="estado-activo">Activo</span>
+                                    @else
+                                        <span class="estado-inactivo">Inactivo</span>
+                                    @endif
+
+                                    <div class="acciones-dia" style="margin-top:8px;">
+
+                                        <a href="{{ route('disponibilidades-medicos.edit', $disponibilidad->id) }}"
+                                           class="accion editar">
+                                            Editar
+                                        </a>
+
+                                        <a href="{{ route('disponibilidades-medicos.show', $disponibilidad->id) }}"
+                                           class="accion ver">
+                                            Ver
+                                        </a>
+
+                                        <form action="{{ route('disponibilidades-medicos.destroy', $disponibilidad->id) }}"
+                                              method="POST"
+                                              onsubmit="return confirm('¿Estás seguro de eliminar este horario?')">
+
+                                            @csrf
+                                            @method('DELETE')
+
+                                            <button type="submit" class="accion eliminar">
+                                                Eliminar
+                                            </button>
+
+                                        </form>
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        @endforeach
+
+                    </div>
+
+                </details>
+
+            @empty
+
+                <div class="vacio">
+                    Todavía no hay horarios registrados.
+                </div>
+
+            @endforelse
 
         </div>
 

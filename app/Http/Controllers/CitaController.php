@@ -4,10 +4,13 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Carbon;
 use App\Models\Cita;
 use App\Models\Paciente;
 use App\Models\Medico;
+use App\Models\DisponibilidadMedico;
+use App\Models\ExcepcionMedico;
 
 class CitaController extends Controller
 {
@@ -23,6 +26,96 @@ class CitaController extends Controller
         }
 
         return $consulta->exists();
+    }
+
+    // VALIDAR QUE LA CITA ESTÉ DENTRO DEL HORARIO DEL MÉDICO
+    private function validarHorarioDisponible($medicoId, $fecha, $hora)
+    {
+        $diaSemana = Carbon::parse($fecha)->dayOfWeek;
+
+        $horaCita = Carbon::parse($fecha . ' ' . $hora);
+
+        // Buscar excepción para ese médico y esa fecha
+        $excepcion = DB::table('excepciones_medicos')
+            ->where('medico_id', $medicoId)
+            ->whereDate('fecha', $fecha)
+            ->first();
+
+        // Si el médico tiene el día bloqueado
+        if ($excepcion && $excepcion->tipo === 'bloqueo') {
+            return 'El médico no tiene disponibilidad para esa fecha.';
+        }
+
+        // Obtener los horarios semanales activos
+        $disponibilidades = DisponibilidadMedico::where('medico_id', $medicoId)
+            ->where('dia_semana', $diaSemana)
+            ->where('activo', true)
+            ->get();
+
+        // Si existe un horario especial, reemplaza el horario habitual
+        if ($excepcion && $excepcion->tipo === 'horario_especial') {
+
+            if (!$excepcion->hora_inicio || !$excepcion->hora_fin) {
+                return 'El horario especial del médico no está configurado correctamente.';
+            }
+
+            $horarios = collect([
+                (object) [
+                    'hora_inicio' => $excepcion->hora_inicio,
+                    'hora_fin' => $excepcion->hora_fin,
+                    'duracion_consulta' => $disponibilidades->first()->duracion_consulta ?? 30,
+                ]
+            ]);
+
+        } else {
+            $horarios = $disponibilidades;
+        }
+
+        if ($horarios->isEmpty()) {
+            return 'El médico no tiene horario de atención configurado para ese día.';
+        }
+
+        $horaValida = false;
+
+        foreach ($horarios as $horario) {
+
+            $inicio = Carbon::parse($fecha . ' ' . $horario->hora_inicio);
+            $fin = Carbon::parse($fecha . ' ' . $horario->hora_fin);
+
+            $duracion = (int) $horario->duracion_consulta;
+
+            if ($duracion <= 0) {
+                $duracion = 30;
+            }
+
+            // La cita no puede comenzar antes de abrir ni al cerrar
+            if ($horaCita->lt($inicio) || !$horaCita->lt($fin)) {
+                continue;
+            }
+
+            // La consulta completa debe terminar antes del cierre
+            $finCita = $horaCita->copy()->addMinutes($duracion);
+
+            if ($finCita->gt($fin)) {
+                continue;
+            }
+
+            // La hora debe coincidir con un espacio de consulta
+            $minutosDesdeInicio = $inicio->diffInMinutes($horaCita);
+
+            if ($minutosDesdeInicio % $duracion !== 0) {
+                continue;
+            }
+
+            $horaValida = true;
+            break;
+        }
+
+        if (!$horaValida) {
+            return 'La hora seleccionada está fuera del horario de atención del médico o no corresponde a un espacio disponible.';
+        }
+
+        return null;
     }
 
     // LISTADO ADMINISTRATIVO
@@ -59,6 +152,18 @@ class CitaController extends Controller
         if (Carbon::parse($request->fecha . ' ' . $request->hora)->isPast()) {
             return back()->withInput()->withErrors([
                 'hora' => 'La hora seleccionada ya pasó.'
+            ]);
+        }
+
+        $errorHorario = $this->validarHorarioDisponible(
+            $request->medico_id,
+            $request->fecha,
+            $request->hora
+        );
+
+        if ($errorHorario) {
+            return back()->withInput()->withErrors([
+                'hora' => $errorHorario
             ]);
         }
 
@@ -119,6 +224,18 @@ class CitaController extends Controller
         if (Carbon::parse($request->fecha . ' ' . $request->hora)->isPast()) {
             return back()->withInput()->withErrors([
                 'hora' => 'No puedes solicitar una cita en una hora que ya pasó.'
+            ]);
+        }
+
+        $errorHorario = $this->validarHorarioDisponible(
+            $request->medico_id,
+            $request->fecha,
+            $request->hora
+        );
+
+        if ($errorHorario) {
+            return back()->withInput()->withErrors([
+                'hora' => $errorHorario
             ]);
         }
 
@@ -200,6 +317,18 @@ class CitaController extends Controller
         if (Carbon::parse($request->fecha . ' ' . $request->hora)->isPast()) {
             return back()->withInput()->withErrors([
                 'hora' => 'La hora seleccionada ya pasó.'
+            ]);
+        }
+
+        $errorHorario = $this->validarHorarioDisponible(
+            $cita->medico_id,
+            $request->fecha,
+            $request->hora
+        );
+
+        if ($errorHorario) {
+            return back()->withInput()->withErrors([
+                'hora' => $errorHorario
             ]);
         }
 
@@ -300,6 +429,18 @@ class CitaController extends Controller
             ]);
         }
 
+        $errorHorario = $this->validarHorarioDisponible(
+            $request->medico_id,
+            $request->fecha,
+            $request->hora
+        );
+
+        if ($errorHorario) {
+            return back()->withInput()->withErrors([
+                'hora' => $errorHorario
+            ]);
+        }
+
         if ($this->horarioOcupado($request->medico_id, $request->fecha, $request->hora)) {
             return back()->withInput()->withErrors([
                 'hora' => 'El médico ya tiene una cita en esa fecha y hora.'
@@ -324,11 +465,11 @@ class CitaController extends Controller
             'fecha' => $request->fecha,
             'hora' => $request->hora,
             'motivo' => $request->motivo ?: 'Cita registrada por recepción',
-            'estado' => 'pendiente',
+            'estado' => 'confirmada',
         ]);
 
         return redirect()->route('recepcionista.citas')
-            ->with('success', 'La cita fue registrada correctamente.');
+            ->with('success', 'La cita fue registrada y confirmada correctamente.');
     }
 
     // CONFIRMAR CITA DESDE RECEPCIÓN
@@ -339,6 +480,18 @@ class CitaController extends Controller
         if ($cita->estado !== 'pendiente') {
             return back()->withErrors([
                 'estado' => 'Solo se pueden confirmar citas pendientes.'
+            ]);
+        }
+
+        $errorHorario = $this->validarHorarioDisponible(
+            $cita->medico_id,
+            $cita->fecha,
+            $cita->hora
+        );
+
+        if ($errorHorario) {
+            return back()->withErrors([
+                'estado' => $errorHorario
             ]);
         }
 
@@ -415,6 +568,18 @@ class CitaController extends Controller
             ]);
         }
 
+        $errorHorario = $this->validarHorarioDisponible(
+            $request->medico_id,
+            $request->fecha,
+            $request->hora
+        );
+
+        if ($errorHorario) {
+            return back()->withInput()->withErrors([
+                'hora' => $errorHorario
+            ]);
+        }
+
         if ($this->horarioOcupado(
             $request->medico_id,
             $request->fecha,
@@ -435,7 +600,7 @@ class CitaController extends Controller
 
         if ($pacienteOcupado) {
             return back()->withInput()->withErrors([
-                'hora' => 'El paciente ya tiene una cita en ese horario.'
+                'hora' => 'El paciente ya tiene otra cita en ese horario.'
             ]);
         }
 

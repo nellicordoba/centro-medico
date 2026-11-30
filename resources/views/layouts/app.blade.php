@@ -268,7 +268,9 @@
                         Consultas
                     </a>
 
-                    <a href="#" style="cursor:default;" onclick="return false;">
+                    {{-- REPORTES --}}
+                    <a href="{{ route('reportes.index') }}"
+                       class="{{ request()->routeIs('reportes.*') ? 'active' : '' }}">
                         <span class="menu-icon">▤</span>
                         Reportes
                     </a>

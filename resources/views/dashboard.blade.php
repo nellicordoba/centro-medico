@@ -279,15 +279,14 @@
                     </p>
                 </a>
 
-                <!-- Reportes -->
-                <div class="quick-card" style="cursor:default;">
+                <!-- Informes -->
+                <a href="{{ route('reportes.index') }}" class="quick-card">
                     <div class="quick-icon">📊</div>
-                    <h3>Reportes</h3>
+                    <h3>Informes</h3>
                     <p>
-                        Estadísticas e informes generales del centro médico.
+                        Consultar estadísticas e informes generales del centro médico.
                     </p>
-                    <span class="module-label">Próximamente</span>
-                </div>
+                </a>
 
             </div>
 

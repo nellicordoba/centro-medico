@@ -1,5 +1,4 @@
 <?php
-
 namespace App\Http\Controllers;
 
 use Illuminate\Support\Facades\Auth;
@@ -9,6 +8,7 @@ use App\Models\HistorialMedico;
 use App\Models\Paciente;
 use App\Models\Medico;
 use App\Models\Cita;
+use Barryvdh\DomPDF\Facade\Pdf;
 
 class HistorialMedicoController extends Controller
 {
@@ -25,7 +25,33 @@ class HistorialMedicoController extends Controller
             ->orderBy('fecha_atencion', 'desc')
             ->get();
 
-        return view('paciente.historial-medico', compact('historiales'));
+        return view('paciente.historial-medico', compact(
+            'paciente',
+            'historiales'
+        ));
+    }
+
+    // PACIENTE: descargar su historial médico en PDF
+    public function descargar()
+    {
+        $paciente = Paciente::where(
+            'usuario_id',
+            Auth::id()
+        )->firstOrFail();
+
+        $historiales = HistorialMedico::with('medico')
+            ->where('paciente_id', $paciente->id)
+            ->orderBy('fecha_atencion', 'desc')
+            ->get();
+
+        $pdf = Pdf::loadView(
+            'paciente.historial-medico-pdf',
+            compact('paciente', 'historiales')
+        );
+
+        $pdf->setPaper('a4', 'portrait');
+
+        return $pdf->download('historial_medico.pdf');
     }
 
     // MÉDICO: mostrar formulario de consulta

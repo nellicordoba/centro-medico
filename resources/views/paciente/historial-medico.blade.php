@@ -65,6 +65,33 @@
             text-decoration: none;
             margin-top: 15px;
         }
+
+        /* BOTÓN DESCARGAR PDF */
+        .btn-descargar {
+            display: inline-block;
+            background: #087b57;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: bold;
+            margin-top: 15px;
+            margin-right: 10px;
+            transition: 0.3s;
+        }
+
+        .btn-descargar:hover {
+            background: #066447;
+            color: white;
+        }
+
+        .historial-acciones {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+            margin-top: 20px;
+        }
     </style>
 
     <div class="historial-container">
@@ -78,6 +105,13 @@
                 Consulta tus atenciones médicas, diagnósticos y tratamientos.
             </p>
         </div>
+
+        {{-- BOTÓN DE DESCARGA --}}
+        @if ($historiales->isNotEmpty())
+            <a href="{{ route('historial.descargar') }}" class="btn-descargar">
+                📥 Descargar historial médico PDF
+            </a>
+        @endif
 
         @forelse ($historiales as $historial)
 

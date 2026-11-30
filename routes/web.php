@@ -1,4 +1,3 @@
-
 <?php
 
 use Illuminate\Support\Facades\Route;
@@ -9,6 +8,7 @@ use App\Http\Controllers\CitaController;
 use App\Http\Controllers\HistorialMedicoController;
 use App\Http\Controllers\UsuarioController;
 use App\Http\Controllers\DisponibilidadMedicoController;
+use App\Http\Controllers\ReporteController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -55,6 +55,10 @@ Route::middleware('auth')->group(function () {
         Route::post('/paciente/solicitar-cita', [CitaController::class, 'guardarSolicitud'])
             ->name('citas.paciente.guardar');
 
+        // CONSULTAR HORARIOS DISPONIBLES DEL MÉDICO
+        Route::get('/paciente/horarios-disponibles', [CitaController::class, 'horariosDisponibles'])
+            ->name('citas.horarios-disponibles');
+
         Route::get('/paciente/mis-citas', [CitaController::class, 'misCitas'])
             ->name('citas.paciente');
 
@@ -67,8 +71,13 @@ Route::middleware('auth')->group(function () {
         Route::patch('/paciente/citas/{id}/cancelar', [CitaController::class, 'cancelarPaciente'])
             ->name('citas.paciente.cancelar');
 
+        // CONSULTAR HISTORIAL MÉDICO
         Route::get('/paciente/historial-medico', [HistorialMedicoController::class, 'index'])
             ->name('historial.paciente');
+
+        // DESCARGAR HISTORIAL MÉDICO EN PDF
+        Route::get('/paciente/historial-medico/descargar', [HistorialMedicoController::class, 'descargar'])
+            ->name('historial.descargar');
     });
 
     // RUTAS DEL MÉDICO
@@ -129,6 +138,14 @@ Route::middleware('auth')->group(function () {
 
     // RUTAS DEL ADMINISTRADOR
     Route::middleware('rol:administrador')->group(function () {
+
+        // INFORMES
+        Route::get('/reportes', [ReporteController::class, 'index'])
+            ->name('reportes.index');
+
+        // DESCARGAR INFORMES EN EXCEL
+        Route::get('/reportes/exportar', [ReporteController::class, 'exportar'])
+            ->name('reportes.exportar');
 
         Route::resource('pacientes', PacienteController::class);
         Route::resource('medicos', MedicoController::class);
